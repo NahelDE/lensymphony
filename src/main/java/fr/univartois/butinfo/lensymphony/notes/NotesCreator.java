@@ -12,8 +12,7 @@ public class NotesCreator implements AbstractNoteFactory{
      */
     @Override
     public Note createRest(NoteValue value) {
-        Note rest = new Rest(value);
-        return rest;
+        return new Rest(value);
     }
 
     /**
@@ -25,8 +24,7 @@ public class NotesCreator implements AbstractNoteFactory{
      */
     @Override
     public Note createNote(NotePitch pitch, NoteValue value) {
-        Note note = new MusicalNote(pitch, value);
-        return note;
+        return new MusicalNote(pitch, value);
     }
 
     /**
