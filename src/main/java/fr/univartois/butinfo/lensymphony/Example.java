@@ -43,13 +43,11 @@ public final class Example {
 
     /**
      * The note factory used to create notes.
-     * TODO: You have to set it with your own implementation.
      */
     private static AbstractNoteFactory noteFactory = new NotesCreator();
 
     /**
      * The note synthesizer used to synthesize notes.
-     * TODO: You have to set it with your own implementation.
      */
     private static NoteSynthesizer noteSynthesizer = new PureNoteSynthesizer();
 
