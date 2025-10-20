@@ -25,11 +25,7 @@ package fr.univartois.butinfo.lensymphony;
 
 import java.util.List;
 
-import fr.univartois.butinfo.lensymphony.notes.AbstractNoteFactory;
-import fr.univartois.butinfo.lensymphony.notes.Note;
-import fr.univartois.butinfo.lensymphony.notes.NotePitch;
-import fr.univartois.butinfo.lensymphony.notes.NoteValue;
-import fr.univartois.butinfo.lensymphony.notes.PitchClass;
+import fr.univartois.butinfo.lensymphony.notes.*;
 import fr.univartois.butinfo.lensymphony.synthesizer.SimpleMusicSynthesizer;
 import fr.univartois.butinfo.lensymphony.synthesizer.MusicSynthesizer;
 import fr.univartois.butinfo.lensymphony.synthesizer.NoteSynthesizer;
@@ -48,7 +44,7 @@ public final class Example {
      * The note factory used to create notes.
      * TODO: You have to set it with your own implementation.
      */
-    private static AbstractNoteFactory noteFactory = null;
+    private static AbstractNoteFactory noteFactory = new NotesCreator();
 
     /**
      * The note synthesizer used to synthesize notes.

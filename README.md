@@ -84,6 +84,44 @@ interface AbstractNoteFactory {
 NotePitch o-- PitchClass
 AbstractNoteFactory --> Note : << creates >>
 
+
+class MusicalNote implements Note {
+    - pitch: NotePitch
+    - value: NoteValue
+
+    + MusicalNote(pitch: NotePitch, value: NoteValue)
+    + getPitch(): NotePitch
+    + getValue(): NoteValue
+    + getFrequency(): double
+    + getDuration(tempo: int): int
+}
+
+MusicalNote --> NotePitch : << uses >>
+MusicalNote --> NoteValue : << uses >>
+
+class Rest implements Note {
+    - noteValue: NoteValue
+
+    + Rest(noteValue: NoteValue)
+    + getFrequency(): double
+    + getDuration(tempo: int): int
+}
+
+Rest --> NoteValue : << uses >>
+
+class NotesCreator implements AbstractNoteFactory {
+    + createRest(value: NoteValue): Note
+    + createNote(pitch: NotePitch, value: NoteValue): Note
+    + createDottedNote(note: Note): Note
+    + createFermataOn(note: Note): Note
+    + createTiedNotes(notes: List<Note>): Note
+}
+
+NotesCreator --> MusicalNote : << creates >>
+NotesCreator --> Rest : << creates >>
+NotesCreator --> Note : << returns >>
+
+
 ' ------- '
 ' Parsing '
 ' ------- '
@@ -126,6 +164,12 @@ class SimpleMusicSynthesizer implements MusicSynthesizer {
     + getSamples(): double[]
 }
 
+class PureNoteSynthesizer implements NoteSynthesizer {
+    + synthesize(note: Note, tempo: int, volume: double): double[]
+}
+
+PureNoteSynthesizer --> Note : << uses >>
+
 SimpleMusicSynthesizer o-- "*" Note
 SimpleMusicSynthesizer o-- "1" NoteSynthesizer
 
@@ -155,38 +199,38 @@ LenSymphony --> NoteSynthesizer : << uses >>
 
 ## Feature list
 
-| Features                                               | Design Pattern(s) (?)       | Author(s) |
-|--------------------------------------------------------|-----------------------------|-----------|
-| Representation of a note's pitch (name + octave)       |                             |           |
-| Representation of a note/silence value                 |                             |           |
-| Representation of a musical note                       |                             |           |
-| Representation of a silence                            |                             |           |
-| Representation of a point on a note                    |                             |           |
-| Representation of a tie between notes                  |                             |           |
-| Representation of a staff                              |                             |           |
-| Traversal of notes/silences in a staff                 |                             |           |
-| Representation of a musical piece                      |                             |           |
-| Creation of musical elements (notes, silences)         |                             |           |
-| Generation of the "pure" sound for a note              |                             |           |
-| Addition of harmonics to the sound of a note           |                             |           |
-| Application of an ADSR envelope to the sound of a note |                             |           |
-| Application of a vibrato to the sound of a note        |                             |           |
-| Addition of random noise to the sound of a note        |                             |           |
-| Synthesis of the bass drum sound                       |                             |           |
-| Synthesis of the snare drum sound                      |                             |           |
-| Synthesis of the cymbal sound                          |                             |           |
-| Synthesis of the triangle sound                        |                             |           |
-| Synthesis of the timpani sound                         |                             |           |
-| Synthesis of the xylophone sound                       |                             |           |
-| Definition of virtual instruments                      |                             |           |
-| Synthesis of the ensemble piece sound                  |                             |           |
-| Command line management                                |                             |           |
+| Features                                               | Design Pattern(s) (?) | Author(s)   |
+|--------------------------------------------------------|-----------------------|-------------|
+| Representation of a note's pitch (name + octave)       |                       |             |
+| Representation of a note/silence value                 |                       |             |
+| Representation of a musical note                       |                       | Nahel       |
+| Representation of a silence                            |                       | Léo         |
+| Representation of a point on a note                    |                       |             |
+| Representation of a tie between notes                  |                       |             |
+| Representation of a staff                              |                       |             |
+| Traversal of notes/silences in a staff                 |                       |             |
+| Representation of a musical piece                      |                       |             |
+| Creation of musical elements (notes, silences)         |                       | Maxence     |
+| Generation of the "pure" sound for a note              |                       | Abderahmane |
+| Addition of harmonics to the sound of a note           |                       |             |
+| Application of an ADSR envelope to the sound of a note |                       |             |
+| Application of a vibrato to the sound of a note        |                       |             |
+| Addition of random noise to the sound of a note        |                       |             |
+| Synthesis of the bass drum sound                       |                       |             |
+| Synthesis of the snare drum sound                      |                       |             |
+| Synthesis of the cymbal sound                          |                       |             |
+| Synthesis of the triangle sound                        |                       |             |
+| Synthesis of the timpani sound                         |                       |             |
+| Synthesis of the xylophone sound                       |                       |             |
+| Definition of virtual instruments                      |                       |             |
+| Synthesis of the ensemble piece sound                  |                       |             |
+| Command line management                                |                       |             |
 
 ## Team
 
 This project has been developed by:
 
-- Your Name Here
-- Your Name Here
-- Your Name Here
-- Your Name Here
+- Leconte Léo
+- Delille Nahel
+- Lawniczak Maxence
+- Bouzara Abderahmane
