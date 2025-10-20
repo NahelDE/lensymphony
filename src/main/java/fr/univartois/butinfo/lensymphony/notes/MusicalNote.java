@@ -20,6 +20,9 @@ public class MusicalNote implements Note {
      * @param value The value of the note
      */
     public MusicalNote(NotePitch pitch, NoteValue value) {
+        if (pitch == null || value == null) {
+            throw new IllegalArgumentException("Pitch and value cannot be null");
+        }
         this.pitch = pitch;
         this.value = value;
     }
