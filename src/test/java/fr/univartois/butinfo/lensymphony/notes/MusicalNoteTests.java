@@ -1,9 +1,16 @@
 package fr.univartois.butinfo.lensymphony.notes;
 
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class MusicalNoteTests {
+
+    @Test
+    void testConstructorRejectsNulls() {
+        assertThrows(IllegalArgumentException.class, () -> new MusicalNote(null, NoteValue.QUARTER));
+        assertThrows(IllegalArgumentException.class, () -> new MusicalNote(NotePitch.of(PitchClass.A, 4), null));
+    }
 
     @Test
     void testGetFrequency() {
