@@ -186,7 +186,7 @@ LenSymphony --> NoteSynthesizer : << uses >>
 
 This project has been developed by:
 
-- Your Name Here
-- Your Name Here
-- Your Name Here
-- Your Name Here
+- Leconte Léo
+- Delille Nahel
+- Lawniczak Maxence
+- Bouzara Abderahmane
