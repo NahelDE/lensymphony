@@ -10,13 +10,45 @@ package fr.univartois.butinfo.lensymphony.notes;
 
 public class MusicalNote implements Note {
 
+    private final NotePitch pitch;
+    private final NoteValue value;
+
+    /**
+     * Creates a new MusicalNote with a given pitch and value.
+     *
+     * @param pitch The pitch of the note
+     * @param value The value of the note
+     */
+    public MusicalNote(NotePitch pitch, NoteValue value) {
+        this.pitch = pitch;
+        this.value = value;
+    }
+
+    /**
+     * Returns the NotePitch of this note.
+     *
+     * @return the pitch
+     */
+    public NotePitch getPitch() {
+        return pitch;
+    }
+
+    /**
+     * Returns the NoteValue of this note.
+     *
+     * @return the value
+     */
+    public NoteValue getValue() {
+        return value;
+    }
+
     @Override
     public double getFrequency() {
-        return 0;
+        return pitch.frequency();
     }
 
     @Override
     public int getDuration(int tempo) {
-        return 0;
+        return value.duration(tempo);
     }
 }
