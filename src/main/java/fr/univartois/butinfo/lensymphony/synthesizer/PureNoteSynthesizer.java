@@ -7,6 +7,19 @@ import fr.univartois.butinfo.lensymphony.notes.Note;
  */
 public class PureNoteSynthesizer implements NoteSynthesizer {
 
+    private static final PureNoteSynthesizer INSTANCE = new PureNoteSynthesizer();
+
+    private PureNoteSynthesizer() {
+    }
+
+    /**
+     *
+     * @return the instance of the singleton purenotesynthetizer
+     */
+    public static PureNoteSynthesizer getInstance() {
+        return INSTANCE;
+    }
+
     /**
      * Computes the audio samples for a given note.
      *

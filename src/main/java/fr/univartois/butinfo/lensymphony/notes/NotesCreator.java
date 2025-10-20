@@ -4,6 +4,20 @@ import java.util.List;
 
 public class NotesCreator implements AbstractNoteFactory{
 
+    private static final NotesCreator INSTANCE = new NotesCreator();
+
+    private NotesCreator() {
+        // constructeur privé
+    }
+
+    /**
+     *
+     * @return the instance of the singleton NotesCreator
+     */
+    public static NotesCreator getInstance() {
+        return INSTANCE;
+    }
+
     /**
      * Creates a rest with the given value.
      *

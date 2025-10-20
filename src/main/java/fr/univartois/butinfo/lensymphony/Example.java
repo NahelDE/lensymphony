@@ -44,12 +44,12 @@ public final class Example {
     /**
      * The note factory used to create notes.
      */
-    private static AbstractNoteFactory noteFactory = new NotesCreator();
+    private static AbstractNoteFactory noteFactory = NotesCreator.getInstance();
 
     /**
      * The note synthesizer used to synthesize notes.
      */
-    private static NoteSynthesizer noteSynthesizer = new PureNoteSynthesizer();
+    private static NoteSynthesizer noteSynthesizer = PureNoteSynthesizer.getInstance();
 
     /**
      * Disables instantiation.
