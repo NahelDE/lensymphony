@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 /**
- * Tests for the NotesCreator class, an implementation of AbstractNoteFactory.
- * This class validates that the factory methods correctly create the intended note types.
- * * NOTE: This test relies on the existence of PitchClass, Note, Rest, and MusicalNote classes.
+ * Tests for the NotesCreator singleton, an implementation of AbstractNoteFactory.
+ * Validates that the factory methods correctly create the intended note types.
  */
 class NotesCreatorTest {
 
@@ -18,20 +18,17 @@ class NotesCreatorTest {
     private NotePitch c4Pitch;
 
     /**
-     * Set up the factory and common dependencies before each test, using the correct
-     * static factories (for NotePitch) and enum values (for NoteValue).
+     * Set up the factory and common dependencies before each test.
      */
     @BeforeEach
     void setUp() {
-        this.factory = new NotesCreator();
-
+        this.factory = NotesCreator.getInstance(); // Utilisation du singleton
         this.quarterNoteValue = NoteValue.QUARTER;
         this.c4Pitch = NotePitch.of(PitchClass.C, 4);
     }
 
     /**
      * Tests the creation of a Rest object.
-     * Checks if the returned object is not null and is an instance of Rest.
      */
     @Test
     void testCreateRest() {
@@ -43,7 +40,6 @@ class NotesCreatorTest {
 
     /**
      * Tests the creation of a standard MusicalNote object.
-     * Checks if the returned object is not null and is an instance of MusicalNote.
      */
     @Test
     void testCreateNote() {
