@@ -189,6 +189,15 @@ class LenSymphony {
     + {static} main(args: String[]): void
 }
 
+class DottedNote implements Note {
+    - inner: Note
+    + DottedNote(inner: Note)
+    + getFrequency(): double
+    + getDuration(tempo: int): int
+}
+
+DottedNote --> Note : << decorates >>
+
 Example --> AbstractNoteFactory : << uses >>
 Example --> MusicXMLSaxParser : << uses >>
 Example --> NoteSynthesizer : << uses >>
@@ -205,9 +214,9 @@ LenSymphony --> NoteSynthesizer : << uses >>
 | Representation of a note/silence value                 |                       |             |
 | Representation of a musical note                       |                       | Nahel       |
 | Representation of a silence                            |                       | Léo         |
-| Representation of a point on a note                    |                       |             |
-| Representation of a tie between notes                  |                       |             |
-| Representation of a staff                              |                       |             |
+| Representation of a point on a note                    |                       | Léo         |
+| Representation of a tie between notes                  |                       | Nahel       |
+| Representation of a staff                              |                       | Abderahmane |
 | Traversal of notes/silences in a staff                 |                       |             |
 | Representation of a musical piece                      |                       |             |
 | Creation of musical elements (notes, silences)         |                       | Maxence     |
@@ -222,7 +231,7 @@ LenSymphony --> NoteSynthesizer : << uses >>
 | Synthesis of the triangle sound                        |                       |             |
 | Synthesis of the timpani sound                         |                       |             |
 | Synthesis of the xylophone sound                       |                       |             |
-| Definition of virtual instruments                      |                       |             |
+| Definition of virtual instruments                      |                       | Maxence     |
 | Synthesis of the ensemble piece sound                  |                       |             |
 | Command line management                                |                       |             |
 
