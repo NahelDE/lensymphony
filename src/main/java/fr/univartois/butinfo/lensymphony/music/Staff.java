@@ -1,7 +1,7 @@
 package fr.univartois.butinfo.lensymphony.music;
 
 import fr.univartois.butinfo.lensymphony.notes.Note;
-import fr.univartois.butinfo.lensymphony.notes.Instrument;
+import fr.univartois.butinfo.lensymphony.synthesizer.Instrument;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -35,9 +35,7 @@ public class Staff implements Iterable<Note> {
      * Returns the instrument of the staff
      * @return instrument
      */
-    public Instrument getInstrument() {
-        return instrument;
-    }
+    public Instrument getInstrument() {return instrument;}
 
     /**
      * Returns an iterator over the notes in the staff
