@@ -21,6 +21,9 @@ public class FermataNote implements Note {
      * @param inner The note to decorate. Must not be {@code null}.
      */
     public FermataNote(Note inner) {
+        if (inner == null) {
+            throw new IllegalArgumentException("Inner note cannot be null");
+        }
         this.inner = inner;
     }
 
