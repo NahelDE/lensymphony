@@ -285,6 +285,8 @@ package Main {
     LenSymphony --> Notes.AbstractNoteFactory : << uses >>
     LenSymphony --> MusicXML.MusicXMLSaxParser : << uses >>
     LenSymphony --> Synthesizer.NoteSynthesizer : << uses >>
+    LenSymphony --> Music.Score : << creates >>
+    LenSymphony --> Music.Staff : << creates >>
     LenSymphony --> Synthesizer.Instrument : << uses >>
     LenSymphony --> Synthesizer.SimpleMusicSynthesizer : << creates >>
 }
