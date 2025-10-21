@@ -24,12 +24,15 @@
 package fr.univartois.butinfo.lensymphony;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 
 import fr.univartois.butinfo.lensymphony.musicxml.MusicXMLSaxParser;
 import fr.univartois.butinfo.lensymphony.notes.AbstractNoteFactory;
+import fr.univartois.butinfo.lensymphony.notes.Note;
 import fr.univartois.butinfo.lensymphony.synthesizer.MusicSynthesizer;
 import fr.univartois.butinfo.lensymphony.synthesizer.NoteSynthesizer;
 import fr.univartois.butinfo.lensymphony.synthesizer.SimpleMusicSynthesizer;
@@ -88,6 +91,15 @@ public final class LenSymphony {
 
         // Creating a musical score from the parsed data.
         // TODO: Instantiate your representation of a musical score here.
+
+        // 1. Fusionner toutes les notes de toutes les parties dans une seule liste simple
+        List<Note> allNotes = new ArrayList<>();
+        for (List<Note> partNotes : handler.getParts().values()) {
+            allNotes.addAll(partNotes);
+        }
+
+        // 2. Créer l'objet Score simple
+        Score score = new Score(handler.getTempo(), allNotes);
 
         // Synthesizing and playing the music.
         // TODO: Use the musical score instead of the parsed data directly.
