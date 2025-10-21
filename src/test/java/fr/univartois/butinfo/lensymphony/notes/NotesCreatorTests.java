@@ -74,4 +74,17 @@ class NotesCreatorTests {
         assertNotNull(tiedNote, "Created tied note should not be null.");
         assertInstanceOf(TiedNote.class, tiedNote, "Object should be an instance of TiedNote (Composite).");
     }
+
+    /**
+     * Tests the creation of a FermataNote decorator.
+     */
+    @Test
+    void testCreateFermataOn() {
+        Note fermataNote = this.factory.createFermataOn(this.baseNote);
+
+
+        assertNotNull(fermataNote, "Created fermata note should not be null.");
+        assertInstanceOf(FermataNote.class, fermataNote, "Object should be an instance of FermataNote.");
+    }
+
 }

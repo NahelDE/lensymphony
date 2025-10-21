@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * @author Léo Leconte
  * @version 0.1.0
  */
-class RestTest {
+class RestTests {
 
     @Test
     @DisplayName("Frequency of a Rest should always be 0.0 Hz")

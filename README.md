@@ -232,6 +232,7 @@ package Synthesizer {
         + PIANO
         + VIOLIN
         + GUITAR
+        + SYNTH1
         --
         final name: String
         final synthesizer: PureNoteSynthesizer
@@ -241,7 +242,15 @@ package Synthesizer {
     
     Instrument o-- PureNoteSynthesizer
 }
+class HarmonicSynthesizer implements NoteSynthesizer {
+    - inner : NoteSynthesizer
+    - harmonicsCount : int
 
+    + HarmonicSynthesizer(inner: NoteSynthesizer, harmonicsCount: int)
+    + synthesize(note: Note, tempo: int, volume: double) : double[]
+}
+
+HarmonicSynthesizer --> NoteSynthesizer : «decorates»
 ' ---------------- '
 ' Score Structure '
 ' ---------------- '
@@ -285,8 +294,6 @@ package Main {
     LenSymphony --> Notes.AbstractNoteFactory : << uses >>
     LenSymphony --> MusicXML.MusicXMLSaxParser : << uses >>
     LenSymphony --> Synthesizer.NoteSynthesizer : << uses >>
-    LenSymphony --> Music.Score : << creates >>
-    LenSymphony --> Music.Staff : << creates >>
     LenSymphony --> Synthesizer.Instrument : << uses >>
     LenSymphony --> Synthesizer.SimpleMusicSynthesizer : << creates >>
 }

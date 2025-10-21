@@ -91,7 +91,7 @@ public final class LenSymphony {
 
         // Init Staff List
         List<Staff> staves = new ArrayList<>();
-        Instrument defaultInstrument = Instrument.PIANO; //Default Instrument
+        Instrument defaultInstrument = Instrument.SYNTH1; //Default Instrument
 
         // Creating a staff object from the parsed data.
         for (List<Note> partNotes : handler.getParts().values()) {
@@ -106,14 +106,21 @@ public final class LenSymphony {
         // Creating Score object
         Score score = new Score(handler.getTempo(), staves);
 
-        // Synthesizing and playing the music.
-        MusicSynthesizer musicSynthetizer = new SimpleMusicSynthesizer(
-                score.getTempo(),
-                score.getAllNotes(),
-                noteSynthesizer
-        );
-        musicSynthetizer.synthesize();
-        musicSynthetizer.play();
-    }
+        // Create composite for the voices
+        CompositeMusicSynthesizer composite = new CompositeMusicSynthesizer();
 
+        for (Staff staff : staves) {
+            SimpleMusicSynthesizer synth = new SimpleMusicSynthesizer(
+                    score.getTempo(),
+                    staff,
+                    staff.getInstrument().getSynthesizer()
+            );
+            composite.addVoice(synth);
+        }
+
+        // Synthesizing and playing the music
+        composite.synthesize();
+        composite.play();
+
+    }
 }

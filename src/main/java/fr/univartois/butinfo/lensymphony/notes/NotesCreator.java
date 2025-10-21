@@ -60,7 +60,7 @@ public class NotesCreator implements AbstractNoteFactory{
      */
     @Override
     public Note createFermataOn(Note note) {
-        return null;
+        return new FermataNote(note);
     }
 
     /**
