@@ -64,4 +64,15 @@ class TiedNoteTests {
         tied.remove(tied.getTiedNotes().get(0));
         assertThrows(IllegalStateException.class, tied::getFrequency);
     }
+
+    @Test
+    void testAddRejectsNullNote() {
+        NotePitch pitch = NotePitch.of(PitchClass.C, 4);
+        Note n1 = new MusicalNote(pitch, NoteValue.QUARTER);
+        TiedNote tied = new TiedNote(List.of(n1));
+
+        assertThrows(IllegalArgumentException.class, () -> tied.add(null),
+                "Adding a null note should throw an IllegalArgumentException");
+    }
+
 }
