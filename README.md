@@ -241,7 +241,15 @@ package Synthesizer {
     
     Instrument o-- PureNoteSynthesizer
 }
+class HarmonicSynthesizer implements NoteSynthesizer {
+    - inner : NoteSynthesizer
+    - harmonicsCount : int
 
+    + HarmonicSynthesizer(inner: NoteSynthesizer, harmonicsCount: int)
+    + synthesize(note: Note, tempo: int, volume: double) : double[]
+}
+
+HarmonicSynthesizer --> NoteSynthesizer : «decorates»
 ' ---------------- '
 ' Score Structure '
 ' ---------------- '
