@@ -109,7 +109,7 @@ public final class LenSymphony {
         // Synthesizing and playing the music.
         MusicSynthesizer musicSynthetizer = new SimpleMusicSynthesizer(
                 score.getTempo(),
-                score.getAllNotes(),
+                staves.getFirst(),
                 noteSynthesizer
         );
         musicSynthetizer.synthesize();

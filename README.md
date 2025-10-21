@@ -13,7 +13,12 @@ This library is composed of the following classes:
 @startuml LenSymphony
 
 hide empty members
-skinparam classAttributeIconSize 0
+
+' Déclaration des relations de positionnement entre les blocs logiques :
+MusicXML -[hidden]right-> Music
+Music -[hidden]right-> Synthesizer
+Main -[hidden]down-> MusicXML
+
 
 ' -------------------- '
 ' Note representations '
@@ -24,17 +29,11 @@ package Notes {
         + WHOLE
         + HALF
         + QUARTER
-        + EIGHTH
-        + SIXTEENTH
-        + THIRTY_SECOND
-        + SIXTY_FOURTH
-        + ONE_HUNDRED_TWENTY_EIGHTH
-        + TWO_HUNDRED_FIFTY_SIXTH
+        ' ... (Autres valeurs)
         --
         - fractionOfWhole: double
         - type: String
         --
-        ~ NoteValue(fractionOfWhole: double, type: String)
         + duration(tempo: int): int
         + {static} fromString(type: String): NoteValue
     }
@@ -42,35 +41,22 @@ package Notes {
     enum PitchClass {
         + C
         + C_SHARP_D_FLAT
-        + D
-        + D_SHARP_E_FLAT
-        + E
-        + F
-        + F_SHARP_G_FLAT
-        + G
-        + G_SHARP_A_FLAT
-        + A
-        + A_SHARP_B_FLAT
-        + B
+        ' ... (Autres classes)
         --
         + {static} fromName(name: String): PitchClass
     }
 
     class NotePitch {
-        - {static} NB_OCTAVES: int
-        - {static} NOTE_PITCHES: Map<PitchClass, NotePitch[]>
         - pitchClass: PitchClass
         - octave: int
         - frequency: double
         --
-        - NotePitch(pitchClass: PitchClass, octave: int, frequency: double)
         + {static} of(pitchClass: PitchClass, octave: int): NotePitch
-        + {static} of(pitchClass: PitchClass, octave: int, alteration: int): NotePitch
         + alter(alteration: int): NotePitch
-        + flat(): NotePitch
-        + sharp(): NotePitch
         + frequency(): double
     }
+
+    NotePitch o-- PitchClass : contains
 
     interface Note {
         + {abstract} getFrequency(): double
@@ -81,165 +67,42 @@ package Notes {
         + {abstract} createRest(value: NoteValue): Note
         + {abstract} createNote(pitch: NotePitch, value: NoteValue): Note
         + {abstract} createDottedNote(note: Note): Note
-        + {abstract} createFermataOn(note: Note): Note
-        + {abstract} createTiedNotes(notes: Note[]): Note
-        + {abstract} createTiedNotes(notes: List<Note>): Note
+        ' ... (Autres créations)
     }
-
-    NotePitch o-- PitchClass
 
     class MusicalNote implements Note {
         - pitch: NotePitch
         - value: NoteValue
-        --
-        + MusicalNote(pitch: NotePitch, value: NoteValue)
-        + getPitch(): NotePitch
-        + getValue(): NoteValue
-        + getFrequency(): double
-        + getDuration(tempo: int): int
     }
-
-    MusicalNote --> NotePitch : << uses >>
-    MusicalNote --> NoteValue : << uses >>
 
     class Rest implements Note {
         - noteValue: NoteValue
-        --
-        + Rest(noteValue: NoteValue)
-        + getFrequency(): double
-        + getDuration(tempo: int): int
     }
-
-    Rest --> NoteValue : << uses >>
 
     class NotesCreator implements AbstractNoteFactory {
         - {static} INSTANCE: NotesCreator
         --
-        - NotesCreator()
         + {static} getInstance(): NotesCreator
-        + createRest(value: NoteValue): Note
-        + createNote(pitch: NotePitch, value: NoteValue): Note
-        + createDottedNote(note: Note): Note
-        + createFermataOn(note: Note): Note
-        + createTiedNotes(notes: List<Note>): Note
+        ' ... (Méthodes de création)
     }
 
-    NotesCreator --> MusicalNote : << creates >>
-    NotesCreator --> Rest : << creates >>
-    NotesCreator --> DottedNote : << creates >>
-    NotesCreator --> TiedNote : << creates >>
-    AbstractNoteFactory -[hidden]up-> Note : << creates >>
-
-
-    class DottedNote implements Note {
+    ' === Decorator Pattern ===
+    abstract class NoteDecorator implements Note {
         - inner: Note
-        --
-        + DottedNote(inner: Note)
-        + getFrequency(): double
-        + getDuration(tempo: int): int
     }
+    NoteDecorator o-- Note : decorates
 
-    DottedNote o--> Note : << decorates >>
+    class DottedNote extends NoteDecorator
+    class FermataNote extends NoteDecorator
 
-    class FermataNote implements Note {
-        - inner: Note
-        --
-        + FermataNote(inner: Note)
-        + getFrequency(): double
-        + getDuration(tempo: int): int
-    }
-    
-    FermataNote o--> Note : << decorates >>
-    NotesCreator --> FermataNote : << creates >>
-
+    ' === Composite Pattern ===
     class TiedNote implements Note {
         - tiedNotes: List<Note>
         --
         + TiedNote(notes: List<Note>)
-        + add(note: Note): void
-        + remove(note: Note): void
-        + getTiedNotes(): List<Note>
-        + getFrequency(): double
         + getDuration(tempo: int): int
     }
-
-    TiedNote o--> "*" Note : << contains >>
-}
-
-' ------- '
-' Parsing '
-' ------- '
-package MusicXML {
-    class MusicXMLSaxParser {
-        - {static} startElementHandlers: Map<String, Consumer<Attributes>>
-        - {static} endElementHandlers: Map<String, Runnable>
-        - noteFactory: AbstractNoteFactory
-        - tempo: int
-        - parts: Map<String,List<Notes.Note>>
-        --
-        + MusicXMLSaxParser(noteFactory: AbstractNoteFactory)
-        + getTempo(): int
-        + getParts(): Map<String,List<Notes.Note>>
-        + getNotes(partId: String): List<Notes.Note>
-    }
-    
-    MusicXMLSaxParser --> Notes.AbstractNoteFactory : << uses >>
-}
-
-' --------------- '
-' Sound synthesis '
-' --------------- '
-package Synthesizer {
-    interface NoteSynthesizer {
-        + {static} SAMPLE_RATE: int
-        + {abstract} synthesize(note: Note, tempo: int, volume: double): double[]
-    }
-
-    interface MusicSynthesizer {
-        + {abstract} synthesize(): void
-        + {abstract} getSamples(): double[]
-        + {abstract} getAudioData(): byte[]
-        + {abstract} play(): void
-        + {abstract} save(filename: String): void
-    }
-
-    class SimpleMusicSynthesizer implements MusicSynthesizer {
-        - {static} DEFAULT_VOLUME: double
-        - notes: Iterable<Notes.Note>
-        - synthesizer: NoteSynthesizer
-        - tempo: int
-        - samples: double[]
-        --
-        + SimpleMusicSynthesizer(tempo: int, notes: Iterable<Notes.Note>, synthetizer: NoteSynthesizer)
-        + synthesize(): void
-        + getSamples(): double[]
-    }
-
-    class PureNoteSynthesizer implements NoteSynthesizer {
-        - {static} INSTANCE: PureNoteSynthesizer
-        --
-        - PureNoteSynthesizer()
-        + {static} getInstance(): PureNoteSynthesizer
-        + synthesize(note: Notes.Note, tempo: int, volume: double): double[]
-    }
-
-    PureNoteSynthesizer --> Notes.Note : << uses >>
-
-    SimpleMusicSynthesizer o-- "*" Notes.Note
-    SimpleMusicSynthesizer o-- "1" NoteSynthesizer
-    
-    enum Instrument {
-        + PIANO
-        + VIOLIN
-        + GUITAR
-        --
-        final name: String
-        final synthesizer: PureNoteSynthesizer
-        --
-        + getName(): String
-    }
-    
-    Instrument o-- PureNoteSynthesizer
+    TiedNote o-- "*" Note : contains
 }
 
 ' ---------------- '
@@ -250,25 +113,83 @@ package Music {
         - notes: List<Notes.Note>
         - instrument: Synthesizer.Instrument
         --
-        + Staff(instrument: Synthesizer.Instrument)
         + addNote(note: Notes.Note): void
         + getInstrument(): Synthesizer.Instrument
-        + size(): int
     }
-    Staff o-- "*" Notes.Note
-    Staff o-- Synthesizer.Instrument
-    
+
     class Score {
         - tempo: int
         - staves: List<Staff>
         --
         + Score(tempo: int, staves: List<Staff>)
-        + getTempo(): int
-        + getStaves(): List<Staff>
         + getAllNotes(): List<Notes.Note>
     }
-    
-    Score o-- "*" Staff
+
+    Staff o-- "*" Notes.Note : contains
+    Score o-- "*" Staff : contains
+}
+
+' --------------- '
+' Sound synthesis '
+' --------------- '
+package Synthesizer {
+    interface NoteSynthesizer {
+        + {static} SAMPLE_RATE: int
+        + {abstract} synthesize(note: Notes.Note, tempo: int, volume: double): double[]
+    }
+
+    interface MusicSynthesizer {
+        + {abstract} synthesize(): void
+        + {abstract} play(): void
+    }
+
+    class SimpleMusicSynthesizer implements MusicSynthesizer {
+        - notes: Iterable<Notes.Note>
+        - synthesizer: NoteSynthesizer
+        - tempo: int
+        --
+        + SimpleMusicSynthesizer(tempo: int, notes: Iterable<Notes.Note>, synthetizer: NoteSynthesizer)
+        + synthesize(): void
+    }
+
+    ' === Singleton Pattern ===
+    class PureNoteSynthesizer implements NoteSynthesizer {
+        - {static} INSTANCE: PureNoteSynthesizer
+        --
+        - PureNoteSynthesizer()
+        + {static} getInstance(): PureNoteSynthesizer
+    }
+
+    enum Instrument {
+        + PIANO
+        + VIOLIN
+        + GUITAR
+        --
+        final name: String
+        final synthesizer: PureNoteSynthesizer
+        --
+        + getName(): String
+    }
+    Instrument *-- PureNoteSynthesizer : has
+
+    SimpleMusicSynthesizer o-- "*" Notes.Note : plays
+    SimpleMusicSynthesizer o-- "1" NoteSynthesizer : uses
+}
+
+' ------- '
+' Parsing '
+' ------- '
+package MusicXML {
+    class MusicXMLSaxParser {
+        - noteFactory: Notes.AbstractNoteFactory
+        - tempo: int
+        - parts: Map<String,List<Notes.Note>>
+        --
+        + MusicXMLSaxParser(noteFactory: Notes.AbstractNoteFactory)
+        + getParts(): Map<String,List<Notes.Note>>
+    }
+
+    MusicXMLSaxParser ..> Notes.AbstractNoteFactory : << depends on >>
 }
 
 ' ------------ '
@@ -276,20 +197,25 @@ package Music {
 ' ------------ '
 package Main {
     class LenSymphony {
-        - {static} noteFactory: Notes.AbstractNoteFactory
-        - {static} noteSynthesizer: Synthesizer.NoteSynthesizer
-        --
         + {static} main(args: String[]): void
     }
 
-    LenSymphony --> Notes.AbstractNoteFactory : << uses >>
-    LenSymphony --> MusicXML.MusicXMLSaxParser : << uses >>
-    LenSymphony --> Synthesizer.NoteSynthesizer : << uses >>
-    LenSymphony --> Music.Score : << creates >>
-    LenSymphony --> Music.Staff : << creates >>
-    LenSymphony --> Synthesizer.Instrument : << uses >>
-    LenSymphony --> Synthesizer.SimpleMusicSynthesizer : << creates >>
+    LenSymphony ..> MusicXML.MusicXMLSaxParser : << orchestrates >>
+    LenSymphony ..> Music.Score : << orchestrates >>
+    LenSymphony ..> Synthesizer.SimpleMusicSynthesizer : << orchestrates >>
 }
+
+' --- RELATIONS ENTRE PACKAGES ---
+
+' Note -> Music (Structure uses Note)
+Music.Staff --> Notes.Note : uses
+Music.Score ..> Music.Staff : composition
+
+' Synthesizer -> Note (Synthé synthesizes Note)
+Synthesizer.NoteSynthesizer --> Notes.Note : knows
+
+' Music -> Synthesizer (Staff uses Instrument)
+Music.Staff o-- Synthesizer.Instrument : uses
 
 @enduml
 ```
