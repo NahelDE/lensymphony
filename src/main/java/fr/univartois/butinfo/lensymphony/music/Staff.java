@@ -1,13 +1,15 @@
 package fr.univartois.butinfo.lensymphony.music;
 
 import fr.univartois.butinfo.lensymphony.notes.Note;
-import fr.univartois.butinfo.lensymphony.notes.Instrument;
+import fr.univartois.butinfo.lensymphony.synthesizer.Instrument;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 /**
  * Represents a staff (sequence of notes played by an instrument)
+ *  @author Abderahmane Bouzara
+ *   @version 0.1.0
  */
 public class Staff implements Iterable<Note> {
 
