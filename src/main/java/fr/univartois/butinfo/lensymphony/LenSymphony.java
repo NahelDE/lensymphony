@@ -91,7 +91,7 @@ public final class LenSymphony {
 
         // Init Staff List
         List<Staff> staves = new ArrayList<>();
-        Instrument defaultInstrument = Instrument.PIANO; //Default Instrument
+        Instrument defaultInstrument = Instrument.SYNTH1; //Default Instrument
 
         // Creating a staff object from the parsed data.
         for (List<Note> partNotes : handler.getParts().values()) {
