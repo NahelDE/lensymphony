@@ -217,6 +217,7 @@ Synthesizer.NoteSynthesizer --> Notes.Note : knows
 ' Music -> Synthesizer (Staff uses Instrument)
 Music.Staff o-- Synthesizer.Instrument : uses
 
+
 @enduml
 ```
 
