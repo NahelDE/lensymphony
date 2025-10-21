@@ -24,17 +24,16 @@
 package fr.univartois.butinfo.lensymphony;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 
+import fr.univartois.butinfo.lensymphony.music.*;
 import fr.univartois.butinfo.lensymphony.musicxml.MusicXMLSaxParser;
-import fr.univartois.butinfo.lensymphony.notes.AbstractNoteFactory;
-import fr.univartois.butinfo.lensymphony.notes.NotesCreator;
-import fr.univartois.butinfo.lensymphony.synthesizer.MusicSynthesizer;
-import fr.univartois.butinfo.lensymphony.synthesizer.NoteSynthesizer;
-import fr.univartois.butinfo.lensymphony.synthesizer.PureNoteSynthesizer;
-import fr.univartois.butinfo.lensymphony.synthesizer.SimpleMusicSynthesizer;
+import fr.univartois.butinfo.lensymphony.notes.*;
+import fr.univartois.butinfo.lensymphony.synthesizer.*;
 
 /**
  * The LenSymphony class provides a simple application to synthesize and play music from a
@@ -49,11 +48,13 @@ public final class LenSymphony {
 
     /**
      * The note factory used to create notes.
+     * TODO: You have to set it with your own implementation.
      */
     private static AbstractNoteFactory noteFactory = NotesCreator.getInstance();
 
     /**
      * The note synthesizer used to synthesize notes.
+     * TODO: You have to set it with your own implementation.
      */
     private static NoteSynthesizer noteSynthesizer = PureNoteSynthesizer.getInstance();
 
@@ -87,11 +88,30 @@ public final class LenSymphony {
         saxParser.parse(new File(args[0]), handler);
 
         // Creating a musical score from the parsed data.
-        // TODO: Instantiate your representation of a musical score here.
+
+        // Init Staff List
+        List<Staff> staves = new ArrayList<>();
+        Instrument defaultInstrument = Instrument.PIANO; //Default Instrument
+
+        // Creating a staff object from the parsed data.
+        for (List<Note> partNotes : handler.getParts().values()) {
+            Staff staff = new Staff(defaultInstrument);
+
+            for (Note note : partNotes) {
+                staff.addNote(note);
+            }
+            staves.add(staff);
+        }
+
+        // Creating Score object
+        Score score = new Score(handler.getTempo(), staves);
 
         // Synthesizing and playing the music.
-        // TODO: Use the musical score instead of the parsed data directly.
-        MusicSynthesizer musicSynthetizer = new SimpleMusicSynthesizer(handler.getTempo(), handler.getNotes(), noteSynthesizer);
+        MusicSynthesizer musicSynthetizer = new SimpleMusicSynthesizer(
+                score.getTempo(),
+                score.getAllNotes(),
+                noteSynthesizer
+        );
         musicSynthetizer.synthesize();
         musicSynthetizer.play();
     }
