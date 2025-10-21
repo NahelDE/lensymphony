@@ -106,14 +106,21 @@ public final class LenSymphony {
         // Creating Score object
         Score score = new Score(handler.getTempo(), staves);
 
-        // Synthesizing and playing the music.
-        MusicSynthesizer musicSynthetizer = new SimpleMusicSynthesizer(
-                score.getTempo(),
-                score.getAllNotes(),
-                noteSynthesizer
-        );
-        musicSynthetizer.synthesize();
-        musicSynthetizer.play();
-    }
+// Création du composite pour toutes les voix
+        CompositeMusicSynthesizer composite = new CompositeMusicSynthesizer();
 
+        for (Staff staff : staves) {
+            SimpleMusicSynthesizer synth = new SimpleMusicSynthesizer(
+                    score.getTempo(),
+                    staff,
+                    staff.getInstrument().getSynthesizer()
+            );
+            composite.addVoice(synth);
+        }
+
+// Synthesizing and playing the music
+        composite.synthesize();
+        composite.play();
+
+    }
 }
