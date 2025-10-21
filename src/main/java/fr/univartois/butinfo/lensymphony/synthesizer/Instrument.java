@@ -22,7 +22,13 @@ public enum Instrument {
     /**
      * The Guitar instrument, using the default pure note synthesizer.
      */
-    GUITAR("Guitar", PureNoteSynthesizer.getInstance());
+    GUITAR("Guitar", PureNoteSynthesizer.getInstance()),
+
+    /**
+     * A rich, complex synthesizer tone created using the HarmonicNoteSynthesizer decorator
+     * with 15 harmonics (assuming this is the configuration chosen).
+     */
+    SYNTH1("Synthétiseur riche", new HarmonicSynthesizer(PureNoteSynthesizer.getInstance(), 15));
 
     /**
      * The display name of the instrument.
@@ -31,8 +37,9 @@ public enum Instrument {
 
     /**
      * The synthesizer instance responsible for generating the sound for this instrument.
+     * This uses the {@link NoteSynthesizer} interface to support Decorators (like HarmonicNoteSynthesizer).
      */
-    final PureNoteSynthesizer synthesizer;
+    final NoteSynthesizer synthesizer;
 
     /**
      * Constructs a new Instrument.
@@ -40,7 +47,7 @@ public enum Instrument {
      * @param name The descriptive name of the instrument.
      * @param synthesizer The synthesizer instance to be used by this instrument.
      */
-    Instrument(String name, PureNoteSynthesizer synthesizer){
+    Instrument(String name, NoteSynthesizer synthesizer){
         this.name = name;
         this.synthesizer = synthesizer;
     }
@@ -52,5 +59,14 @@ public enum Instrument {
      */
     public String getName(){
         return name;
+    }
+
+    /**
+     * Retrieves the NoteSynthesizer instance associated with this instrument.
+     *
+     * @return The NoteSynthesizer.
+     */
+    public NoteSynthesizer getSynthesizer() {
+        return synthesizer;
     }
 }
