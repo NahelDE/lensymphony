@@ -1,6 +1,5 @@
 /**
  * @author Abderahmane Bouzara
- *
  * @version 0.1.0
  */
 package fr.univartois.butinfo.lensymphony.synthesizer;
@@ -9,7 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * CompositeMusicSynthesizer allows to synthesize multiple voices simultaneously.
+ * A composite synthesizer that combines multiple voices into one.
+ * Each voice is a {@link MusicSynthesizer} that produces its own samples.
  */
 public class CompositeMusicSynthesizer implements MusicSynthesizer {
 
@@ -21,14 +21,14 @@ public class CompositeMusicSynthesizer implements MusicSynthesizer {
     }
 
     /**
-     * Add a voice to the composite synthesizer.
+     * Adds a voice to the composite synthesizer.
      */
     public void addVoice(MusicSynthesizer voice) {
         voices.add(voice);
     }
 
     /**
-     * Synthesize all voices and combine their samples.
+     * Synthesizes all voices and merges their samples together.
      */
     @Override
     public void synthesize() {
@@ -49,7 +49,6 @@ public class CompositeMusicSynthesizer implements MusicSynthesizer {
             }
         }
 
-        // Average samples to avoid clipping
         int numVoices = voices.size();
         if (numVoices > 0) {
             for (int i = 0; i < combinedSamples.length; i++) {
@@ -59,7 +58,7 @@ public class CompositeMusicSynthesizer implements MusicSynthesizer {
     }
 
     /**
-     * Get the combined samples of all voices.
+     * Returns the combined audio samples.
      */
     @Override
     public double[] getSamples() {
