@@ -28,7 +28,7 @@ public enum Instrument {
      * A rich, complex synthesizer tone created using the HarmonicNoteSynthesizer decorator
      * with 15 harmonics (assuming this is the configuration chosen).
      */
-    SYNTH1("Rich Synth", new HarmonicSynthesizer(PureNoteSynthesizer.getInstance(), 15));
+    SYNTH1("Rich Synth", new HarmonicSynthesizer(PureNoteSynthesizer.getInstance(), 10));
 
     /**
      * The display name of the instrument.
