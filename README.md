@@ -110,6 +110,9 @@ class Rest implements Note {
 Rest --> NoteValue : << uses >>
 
 class NotesCreator implements AbstractNoteFactory {
+    - {static} INSTANCE: NotesCreator
+    - NotesCreator()
+    + {static} getInstance(): NotesCreator
     + createRest(value: NoteValue): Note
     + createNote(pitch: NotePitch, value: NoteValue): Note
     + createDottedNote(note: Note): Note
@@ -121,6 +124,28 @@ NotesCreator --> MusicalNote : << creates >>
 NotesCreator --> Rest : << creates >>
 NotesCreator --> Note : << returns >>
 
+class DottedNote implements Note {
+    - inner: Note
+    + DottedNote(inner: Note)
+    + getFrequency(): double
+    + getDuration(tempo: int): int
+}
+
+DottedNote --> Note : << decorates >>
+NotesCreator --> DottedNote : << creates >>
+
+class TiedNote implements Note {
+    - tiedNotes: List<Note>
+    + TiedNote(notes: List<Note>)
+    + add(note: Note): void
+    + remove(note: Note): void
+    + getTiedNotes(): List<Note>
+    + getFrequency(): double
+    + getDuration(tempo: int): int
+}
+
+TiedNote --> Note : << contains >>
+NotesCreator --> TiedNote : << creates >>
 
 ' ------- '
 ' Parsing '
@@ -165,6 +190,9 @@ class SimpleMusicSynthesizer implements MusicSynthesizer {
 }
 
 class PureNoteSynthesizer implements NoteSynthesizer {
+    - {static} INSTANCE: PureNoteSynthesizer
+    - PureNoteSynthesizer()
+    + {static} getInstance(): PureNoteSynthesizer
     + synthesize(note: Note, tempo: int, volume: double): double[]
 }
 
@@ -188,15 +216,6 @@ class LenSymphony {
     - {static} noteSynthesizer: NoteSynthesizer
     + {static} main(args: String[]): void
 }
-
-class DottedNote implements Note {
-    - inner: Note
-    + DottedNote(inner: Note)
-    + getFrequency(): double
-    + getDuration(tempo: int): int
-}
-
-DottedNote --> Note : << decorates >>
 
 Example --> AbstractNoteFactory : << uses >>
 Example --> MusicXMLSaxParser : << uses >>
