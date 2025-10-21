@@ -232,6 +232,7 @@ package Synthesizer {
         + PIANO
         + VIOLIN
         + GUITAR
+        + SYNTH1
         --
         final name: String
         final synthesizer: PureNoteSynthesizer
