@@ -276,6 +276,29 @@ package Synthesizer {
         + synthesize(note: Note, tempo: int, volume: double) : double[]
     }
     
+    class ComplexHarmonicSynthesizer extends AbstractSynthesizerDecorator {
+        - harmonicsCount : int
+        - h : IntUnaryOperator
+        - a : BiFunction<Integer, Double, Double>
+
+        + ComplexHarmonicSynthesizer(inner: NoteSynthesizer, harmonicsCount: int, h: IntUnaryOperator, a: BiFunction<Integer, Double, Double>)
+        + synthesize(note: Note, tempo: int, volume: double) : double[]
+    }
+    
+    ComplexHarmonicSynthesizer ..> IntUnaryOperator : utilise h
+    ComplexHarmonicSynthesizer ..> "BiFunction<Integer, Double, Double>" : utilise a
+    ComplexHarmonicSynthesizer ..> Note : utilise dans synthesize
+}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 }
 
 ' ---------------- '
@@ -345,10 +368,10 @@ package Main {
 | Representation of a musical piece                      |                       |             |
 | Creation of musical elements (notes, silences)         |                       | Maxence     |
 | Generation of the "pure" sound for a note              |                       | Abderahmane |
-| Addition of harmonics to the sound of a note           |                       |             |
-| Application of an ADSR envelope to the sound of a note |                       |             |
-| Application of a vibrato to the sound of a note        |                       |             |
-| Addition of random noise to the sound of a note        |                       |             |
+| Addition of harmonics to the sound of a note           |                       | Léo         |
+| Application of an ADSR envelope to the sound of a note |                       | Maxence     |
+| Application of a vibrato to the sound of a note        |                       | Abderahmane |
+| Addition of random noise to the sound of a note        |                       | Nahel       |
 | Synthesis of the bass drum sound                       |                       |             |
 | Synthesis of the snare drum sound                      |                       |             |
 | Synthesis of the cymbal sound                          |                       |             |
