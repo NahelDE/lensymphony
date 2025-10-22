@@ -240,17 +240,18 @@ package Synthesizer {
         + getName(): String
     }
     
-    Instrument o-- PureNoteSynthesizer
-}
-class HarmonicSynthesizer implements NoteSynthesizer {
+    class HarmonicSynthesizer implements NoteSynthesizer {
     - inner : NoteSynthesizer
     - harmonicsCount : int
 
     + HarmonicSynthesizer(inner: NoteSynthesizer, harmonicsCount: int)
     + synthesize(note: Note, tempo: int, volume: double) : double[]
+    }
+
+    Instrument o-- PureNoteSynthesizer
+    HarmonicSynthesizer --> NoteSynthesizer : «decorates»
 }
 
-HarmonicSynthesizer --> NoteSynthesizer : «decorates»
 ' ---------------- '
 ' Score Structure '
 ' ---------------- '
