@@ -270,7 +270,15 @@ package Synthesizer {
         + HarmonicSynthesizer(inner: NoteSynthesizer, harmonicsCount: int)
         + synthesize(note: Note, tempo: int, volume: double) : double[]
     }
+    class VibratoDecorator extends AbstractSynthesizerDecorator {
+            - depth : double
+            - speed : double
+            --
+            + VibratoDecorator(inner: NoteSynthesizer, depth: double, speed: double)
+            + synthesize(note: Note, tempo: int, volume: double): double[]
+        }
 
+    VibratoDecorator --|> AbstractSynthesizerDecorator
     Instrument o-- PureNoteSynthesizer
     
     class NoiseSynthesizer extends AbstractSynthesizerDecorator {
