@@ -33,7 +33,7 @@ public class HarmonicSynthesizer extends AbstractSynthesizerDecorator {
     @Override
     public double[] synthesize(Note note, int tempo, double volume) {
         // Get the base from the inner synthesizer
-        double[] result = getInner().synthesize(note, tempo, volume);
+        double[] result = super.synthesize(note, tempo, volume);
         int length = result.length;
         double frequency = note.getFrequency(); // frequency of the note
 
