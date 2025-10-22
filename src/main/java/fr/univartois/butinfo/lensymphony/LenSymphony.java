@@ -106,7 +106,7 @@ public final class LenSymphony {
         // Creating Score object
         Score score = new Score(handler.getTempo(), staves);
 
-// Création du composite pour toutes les voix
+        // Create composite for the voices
         CompositeMusicSynthesizer composite = new CompositeMusicSynthesizer();
 
         for (Staff staff : staves) {
@@ -118,7 +118,7 @@ public final class LenSymphony {
             composite.addVoice(synth);
         }
 
-// Synthesizing and playing the music
+        // Synthesizing and playing the music
         composite.synthesize();
         composite.play();
 

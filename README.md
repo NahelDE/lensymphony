@@ -232,6 +232,7 @@ package Synthesizer {
         + PIANO
         + VIOLIN
         + GUITAR
+        + SYNTH1
         --
         final name: String
         final synthesizer: PureNoteSynthesizer
@@ -294,6 +295,8 @@ package Main {
     LenSymphony --> MusicXML.MusicXMLSaxParser : << uses >>
     LenSymphony --> Synthesizer.NoteSynthesizer : << uses >>
     LenSymphony --> Synthesizer.Instrument : << uses >>
+    LenSymphony --> Music.Score : << creates >>
+    LenSymphony --> Music.Staff : << creates >>
     LenSymphony --> Synthesizer.SimpleMusicSynthesizer : << creates >>
 }
 
