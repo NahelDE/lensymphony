@@ -34,7 +34,12 @@ public abstract class AbstractSynthesizerDecorator implements NoteSynthesizer {
      *
      * @return The inner synthesizer.
      */
-    public NoteSynthesizer getInner() {
+    private NoteSynthesizer getInner() {
         return inner;
+    }
+
+    @Override
+    public double[] synthesize(Note note, int tempo, double volume) {
+        return inner.synthesize(note, tempo, volume);
     }
 }
