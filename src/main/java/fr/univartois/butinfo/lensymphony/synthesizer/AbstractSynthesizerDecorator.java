@@ -25,7 +25,7 @@ public abstract class AbstractSynthesizerDecorator implements NoteSynthesizer {
      *
      * @param inner The synthesizer being decorated.
      */
-    public AbstractSynthesizerDecorator(NoteSynthesizer inner) {
+    protected AbstractSynthesizerDecorator(NoteSynthesizer inner) {
         this.inner = inner;
     }
 
