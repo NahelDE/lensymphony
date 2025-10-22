@@ -5,8 +5,7 @@ import fr.univartois.butinfo.lensymphony.notes.Note;
 /**
  * @author Abderahmane Bouzara
  * @version 0.1.0
- **/
-
+ */
 public class VibratoDecorator extends AbstractSynthesizerDecorator {
 
     /** The amplitude of the vibrato effect. */
@@ -38,11 +37,11 @@ public class VibratoDecorator extends AbstractSynthesizerDecorator {
      */
     @Override
     public double[] synthesize(Note note, int tempo, double volume) {
-        // First, synthesize the note using the inner synthesizer
-        double[] samples = getInner().synthesize(note, tempo, volume);
+        // Synthesize the base note first
+        double[] samples = super.synthesize(note, tempo, volume);
         double[] result = new double[samples.length];
 
-        // Apply the vibrato effect to each sample
+        // Apply vibrato to each sample
         for (int i = 0; i < samples.length; i++) {
             double t = i / (double) SAMPLE_RATE; // Time in seconds
             double vibrato = depth * Math.sin(2 * Math.PI * speed * t);
