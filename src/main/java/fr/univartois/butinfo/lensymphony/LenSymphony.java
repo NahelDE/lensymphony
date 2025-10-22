@@ -53,12 +53,6 @@ public final class LenSymphony {
     private static AbstractNoteFactory noteFactory = NotesCreator.getInstance();
 
     /**
-     * The note synthesizer used to synthesize notes.
-     *
-     */
-    private static NoteSynthesizer noteSynthesizer = PureNoteSynthesizer.getInstance();
-
-    /**
      * Disables instantiation.
      */
     private LenSymphony() {
@@ -91,18 +85,25 @@ public final class LenSymphony {
 
         // Init Staff List
         List<Staff> staves = new ArrayList<>();
-        Instrument defaultInstrument = Instrument.SYNTH1; //Default Instrument
 
-        // Creating a staff object from the parsed data.
+        Instrument[] instruments = Instrument.values();
+
+        int i = 0;
         for (List<Note> partNotes : handler.getParts().values()) {
-            Staff staff = new Staff(defaultInstrument);
+
+            Instrument instr = instruments[i % instruments.length];
+            Staff staff = new Staff(instr);
+
+            //To test each instrument independently, modify the (instrument)
+            //Staff staff = new Staff(Instrument.(instrument))
 
             for (Note note : partNotes) {
                 staff.addNote(note);
             }
-            staves.add(staff);
-        }
 
+            staves.add(staff);
+            i++;
+        }
         // Creating Score object
         Score score = new Score(handler.getTempo(), staves);
 

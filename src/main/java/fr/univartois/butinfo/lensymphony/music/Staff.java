@@ -37,9 +37,7 @@ public class Staff implements Iterable<Note> {
      * Returns the instrument of the staff
      * @return instrument
      */
-    public Instrument getInstrument() {
-        return instrument;
-    }
+    public Instrument getInstrument() {return instrument;}
 
     /**
      * Returns an iterator over the notes in the staff

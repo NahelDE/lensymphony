@@ -148,7 +148,7 @@ package Notes {
         + getFrequency(): double
         + getDuration(tempo: int): int
     }
-    
+
     FermataNote o--> Note : << decorates >>
     NotesCreator --> FermataNote : << creates >>
 
@@ -182,7 +182,7 @@ package MusicXML {
         + getParts(): Map<String,List<Notes.Note>>
         + getNotes(partId: String): List<Notes.Note>
     }
-    
+
     MusicXMLSaxParser --> Notes.AbstractNoteFactory : << uses >>
 }
 
@@ -227,30 +227,81 @@ package Synthesizer {
 
     SimpleMusicSynthesizer o-- "*" Notes.Note
     SimpleMusicSynthesizer o-- "1" NoteSynthesizer
-    
+
     enum Instrument {
         + PIANO
         + VIOLIN
         + GUITAR
         + SYNTH1
+        + SYNTH_BASS
+        + SNARE_DRUM
+        + OCARINA
+        + BIT_SOUND
         --
         final name: String
         final synthesizer: PureNoteSynthesizer
         --
         + getName(): String
     }
+
+    abstract class AbstractSynthesizerDecorator implements NoteSynthesizer {
+        - inner: NoteSynthesizer
+        --
+        # AbstractSynthesizerDecorator(inner: NoteSynthesizer)
+        + getInner(): NoteSynthesizer
+        + {abstract} synthesize(note: Note, tempo: int, volume: double): double[]
+    }
     
+    AbstractSynthesizerDecorator o--> NoteSynthesizer : inner
+    
+    class ADSRSynthesizer extends AbstractSynthesizerDecorator {
+        - attackDuration: double
+        - decayDuration: double
+        - sustainLevel: double
+        - releaseDuration: double
+        --
+        + ADSRSynthesizer(inner: NoteSynthesizer, a: double, d: double, s: double, r: double)
+        + synthesize(note: Note, tempo: int, volume: double) : double[]
+    }
+
+    class HarmonicSynthesizer extends AbstractSynthesizerDecorator {
+        - harmonicsCount : int
+        --
+        + HarmonicSynthesizer(inner: NoteSynthesizer, harmonicsCount: int)
+        + synthesize(note: Note, tempo: int, volume: double) : double[]
+    }
+    class VibratoDecorator extends AbstractSynthesizerDecorator {
+            - depth : double
+            - speed : double
+            --
+            + VibratoDecorator(inner: NoteSynthesizer, depth: double, speed: double)
+            + synthesize(note: Note, tempo: int, volume: double): double[]
+        }
+
+    VibratoDecorator --|> AbstractSynthesizerDecorator
     Instrument o-- PureNoteSynthesizer
-}
-class HarmonicSynthesizer implements NoteSynthesizer {
-    - inner : NoteSynthesizer
-    - harmonicsCount : int
+    
+    class NoiseSynthesizer extends AbstractSynthesizerDecorator {
+        - noiseLevel : double
+        --
+        + NoiseSynthesizer(inner: NoteSynthesizer, noiseLevel: double)
+        + synthesize(note: Note, tempo: int, volume: double) : double[]
+    }
+    
+    class ComplexHarmonicSynthesizer extends AbstractSynthesizerDecorator {
+        - harmonicsCount : int
+        - h : IntUnaryOperator
+        - a : BiFunction<Integer, Double, Double>
 
-    + HarmonicSynthesizer(inner: NoteSynthesizer, harmonicsCount: int)
-    + synthesize(note: Note, tempo: int, volume: double) : double[]
+        + ComplexHarmonicSynthesizer(inner: NoteSynthesizer, harmonicsCount: int, h: IntUnaryOperator, a: BiFunction<Integer, Double, Double>)
+        + synthesize(note: Note, tempo: int, volume: double) : double[]
+    }
+    
+    ComplexHarmonicSynthesizer ..> IntUnaryOperator : utilise h
+    ComplexHarmonicSynthesizer ..> "BiFunction<Integer, Double, Double>" : utilise a
+    ComplexHarmonicSynthesizer ..> Note : utilise dans synthesize
 }
 
-HarmonicSynthesizer --> NoteSynthesizer : «decorates»
 ' ---------------- '
 ' Score Structure '
 ' ---------------- '
@@ -266,7 +317,7 @@ package Music {
     }
     Staff o-- "*" Notes.Note
     Staff o-- Synthesizer.Instrument
-    
+
     class Score {
         - tempo: int
         - staves: List<Staff>
@@ -276,7 +327,7 @@ package Music {
         + getStaves(): List<Staff>
         + getAllNotes(): List<Notes.Note>
     }
-    
+
     Score o-- "*" Staff
 }
 
@@ -286,7 +337,6 @@ package Music {
 package Main {
     class LenSymphony {
         - {static} noteFactory: Notes.AbstractNoteFactory
-        - {static} noteSynthesizer: Synthesizer.NoteSynthesizer
         --
         + {static} main(args: String[]): void
     }
@@ -318,10 +368,10 @@ package Main {
 | Representation of a musical piece                      |                       |             |
 | Creation of musical elements (notes, silences)         |                       | Maxence     |
 | Generation of the "pure" sound for a note              |                       | Abderahmane |
-| Addition of harmonics to the sound of a note           |                       |             |
-| Application of an ADSR envelope to the sound of a note |                       |             |
-| Application of a vibrato to the sound of a note        |                       |             |
-| Addition of random noise to the sound of a note        |                       |             |
+| Addition of harmonics to the sound of a note           |                       | Léo         |
+| Application of an ADSR envelope to the sound of a note |                       | Maxence     |
+| Application of a vibrato to the sound of a note        |                       | Abderahmane |
+| Addition of random noise to the sound of a note        |                       | Nahel       |
 | Synthesis of the bass drum sound                       |                       |             |
 | Synthesis of the snare drum sound                      |                       |             |
 | Synthesis of the cymbal sound                          |                       |             |

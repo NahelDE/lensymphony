@@ -9,30 +9,154 @@ package fr.univartois.butinfo.lensymphony.synthesizer;
  * @version 0.1.0
  */
 public enum Instrument {
-    /**
-     * The Piano instrument, using the default pure note synthesizer.
-     */
-    PIANO("Piano", PureNoteSynthesizer.getInstance()),
 
-    /**
-     * The Violin instrument, using the default pure note synthesizer.
-     */
-    VIOLIN("Violin", PureNoteSynthesizer.getInstance()),
+    PIANO("Piano",
+            new ADSRSynthesizer(
+                    new ComplexHarmonicSynthesizer(
+                            PureNoteSynthesizer.getInstance(),
+                            10,
+                            i -> i, // h(i) = i
+                            (i, t) -> Math.exp(-2 * i * t) / i // a(i, t) = exp(-2*i*t)/i
+                    ),
+                    0.01, 0.3, 0.2, 0.5
+            )
+    ),
 
-    /**
-     * The Guitar instrument, using the default pure note synthesizer.
-     */
-    GUITAR("Guitar", PureNoteSynthesizer.getInstance()),
+    VIOLIN("Violin",
+            new VibratoDecorator(
+                    new ADSRSynthesizer(
+                            new ComplexHarmonicSynthesizer(
+                                    PureNoteSynthesizer.getInstance(),
+                                    10,
+                                    i -> i,
+                                    (i, t) -> 1.0 / Math.sqrt(i) // simple harmonic decay
+                            ),
+                            0.1, 0.2, 0.7, 0.3
+                    ),
+                    0.01, 5
+            )
+    ),
 
-    /**
-     * A rich, complex synthesizer tone created using the HarmonicNoteSynthesizer decorator
-     * with 15 harmonics (assuming this is the configuration chosen).
-     */
-    SYNTH1("Rich Synth", new HarmonicSynthesizer(PureNoteSynthesizer.getInstance(), 10));
+    GUITAR("Guitar",
+            new VibratoDecorator(
+                    new ADSRSynthesizer(
+                            new ComplexHarmonicSynthesizer(
+                                    PureNoteSynthesizer.getInstance(),
+                                    8,
+                                    i -> i,
+                                    (i, t) -> 1.5 / i
+                            ),
+                            0.008, 0.05, 0.2, 2.5
+                    ),
+                    0.02, 3
+            )
+    ),
 
-    /**
-     * The display name of the instrument.
-     */
+    FLUTE("Flute",
+            new VibratoDecorator(
+                    new NoiseSynthesizer(
+                            new ADSRSynthesizer(
+                                    new ComplexHarmonicSynthesizer(
+                                            PureNoteSynthesizer.getInstance(),
+                                            5,
+                                            i -> 2*i-1, // odd harmonics
+                                            (i, t) -> 1 / Math.pow(3, i-1)
+                                    ),
+                                    0.09, 0.0, 1.0, 0.3
+                            ),
+                            0.003
+                    ),
+                    0.01, 5
+            )
+    ),
+
+    SYNTH1("Rich Synth",
+            new ComplexHarmonicSynthesizer(
+                    PureNoteSynthesizer.getInstance(),
+                    10,
+                    i -> i,
+                    (i, t) -> 1.0 / Math.sqrt(i)
+            )
+    ),
+
+    // --------------------------------------------------------------------------------------------------
+    // INSTRUMENTS AJOUTÉS
+    // --------------------------------------------------------------------------------------------------
+
+    SYNTH_BASS("Synth Bass",
+            new ADSRSynthesizer(
+                    new ComplexHarmonicSynthesizer(
+                            PureNoteSynthesizer.getInstance(),
+                            4,
+                            i -> i,
+                            (i, t) -> 1.0 / i
+                    ),
+                    0.005, 0.3, 0.7, 0.1
+            )
+    ),
+
+    SNARE_DRUM("Snare Drum",
+            new ADSRSynthesizer(
+                    new NoiseSynthesizer(
+                            new ComplexHarmonicSynthesizer(
+                                    PureNoteSynthesizer.getInstance(),
+                                    2,
+                                    i -> i,
+                                    (i, t) -> 1.0 / i
+                            ),
+                            0.5 // Volume du bruit augmenté pour plus de "craquement"
+                    ),
+                    0.001, 0.1, 0.0, 0.05 // A(clic), D(court), S(zéro), R(court)
+            )
+    ),
+
+    OCARINA("Ocarina",
+            new NoiseSynthesizer(
+                    new VibratoDecorator(
+                            new ADSRSynthesizer(
+                                    new ComplexHarmonicSynthesizer(
+                                            PureNoteSynthesizer.getInstance(),
+                                            14,
+                                            i -> i,
+                                            (i, t) -> {
+                                                double harmonicEnvelope = Math.exp(-1.8 * t) / Math.pow(i, 1.3);
+
+                                                double breathVariation = 1.0 + 0.03 * Math.sin(2 * Math.PI * 6 * t + i * 0.2);
+
+                                                return harmonicEnvelope * breathVariation;
+                                            }
+                                    ),
+                                    0.05,
+                                    0.15,
+                                    0.85,
+                                    0.5
+                            ),
+                            0.01,
+                            5.5
+                    ),
+                    0.015
+            )
+    ),
+
+    BIT_SOUND("Bit Sound",
+            new VibratoDecorator(
+                    new ADSRSynthesizer(
+                            new ComplexHarmonicSynthesizer(
+                                    PureNoteSynthesizer.getInstance(),
+                                    15,
+                                    i -> 2 * i - 1, // harmoniques impaires = onde carrée
+                                    (i, t) -> 1.0 / (2 * i - 1) // pas de déclin temporel -> son plus "numérique"
+                            ),
+                            0.005, // attaque très rapide
+                            0.02,  // decay quasi nul
+                            0.9,   // sustain élevé
+                            0.1    // release court
+                    ),
+                    0.005, // vibrato léger (amplitude faible)
+                    9.0    // vibrato rapide (9 Hz ≈ typique des chiptunes)
+            )
+    );
+
     final String name;
 
     /**
