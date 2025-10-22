@@ -6,13 +6,13 @@ import fr.univartois.butinfo.lensymphony.notes.Note;
 
 class NoiseSynthesizerTests {
 
-    // Stub de NoteSynthesizer renvoyant un signal constant
-        private record ConstantSynthesizer(double value) implements NoteSynthesizer {
+    // Stub NoteSynthesizer returning a constant signal
+    private record ConstantSynthesizer(double value) implements NoteSynthesizer {
         @Override
-            public double[] synthesize(Note note, int tempo, double volume) {
-                return new double[]{value, value, value, value, value};
-            }
+        public double[] synthesize(Note note, int tempo, double volume) {
+            return new double[]{value, value, value, value, value};
         }
+    }
 
     @Test
     void testNoiseAdded() {
@@ -21,17 +21,23 @@ class NoiseSynthesizerTests {
         NoteSynthesizer base = new ConstantSynthesizer(baseValue);
         NoteSynthesizer noisy = new NoiseSynthesizer(base, noiseLevel);
         Note fakeNote = null;
+
         double[] samples = noisy.synthesize(fakeNote, 120, 1.0);
-        assertEquals(5, samples.length, "La longueur du signal doit rester inchangée");
+
+        // Check the length remains the same
+        assertEquals(5, samples.length, "Sample length should remain unchanged");
+
         boolean modified = false;
         for (double sample : samples) {
+            // Check sample is within expected bounds
             assertTrue(sample >= baseValue - noiseLevel && sample <= baseValue + noiseLevel,
-                    "Échantillon hors des bornes autorisées");
+                    "Sample out of allowed range");
             if (sample != baseValue) modified = true;
         }
-        assertTrue(modified, "Au moins un échantillon doit être modifié par le bruit");
+        assertTrue(modified, "At least one sample should be modified by the noise");
+
         double variance = computeVariance(samples, baseValue);
-        assertTrue(variance > 0, "La variance doit être supérieure à zéro après ajout de bruit");
+        assertTrue(variance > 0, "Variance should be greater than zero after adding noise");
     }
 
     private double computeVariance(double[] samples, double mean) {
