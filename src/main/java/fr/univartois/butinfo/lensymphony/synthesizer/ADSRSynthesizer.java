@@ -71,7 +71,7 @@ public class ADSRSynthesizer extends AbstractSynthesizerDecorator {
     public double[] synthesize(Note note, int tempo, double volume) {
 
         // First, generate the raw sound from the inner synthesizer.
-        double[] samples = getInner().synthesize(note, tempo, volume);
+        double[] samples = super.synthesize(note, tempo, volume);
         int sampleCount = samples.length;
         double sampleRate = NoteSynthesizer.SAMPLE_RATE;
 

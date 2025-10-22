@@ -148,7 +148,7 @@ package Notes {
         + getFrequency(): double
         + getDuration(tempo: int): int
     }
-    
+
     FermataNote o--> Note : << decorates >>
     NotesCreator --> FermataNote : << creates >>
 
@@ -182,7 +182,7 @@ package MusicXML {
         + getParts(): Map<String,List<Notes.Note>>
         + getNotes(partId: String): List<Notes.Note>
     }
-    
+
     MusicXMLSaxParser --> Notes.AbstractNoteFactory : << uses >>
 }
 
@@ -227,7 +227,7 @@ package Synthesizer {
 
     SimpleMusicSynthesizer o-- "*" Notes.Note
     SimpleMusicSynthesizer o-- "1" NoteSynthesizer
-    
+
     enum Instrument {
         + PIANO
         + VIOLIN
@@ -239,17 +239,40 @@ package Synthesizer {
         --
         + getName(): String
     }
-    
-    class HarmonicSynthesizer implements NoteSynthesizer {
-    - inner : NoteSynthesizer
-    - harmonicsCount : int
 
-    + HarmonicSynthesizer(inner: NoteSynthesizer, harmonicsCount: int)
-    + synthesize(note: Note, tempo: int, volume: double) : double[]
+    ' === ADSR and Decorator additions ===
+    abstract class AbstractSynthesizerDecorator implements NoteSynthesizer {
+        - inner: NoteSynthesizer
+        --
+        # AbstractSynthesizerDecorator(inner: NoteSynthesizer)
+        + getInner(): NoteSynthesizer
+        + {abstract} synthesize(note: Note, tempo: int, volume: double): double[]
+    }
+    
+    AbstractSynthesizerDecorator o--> NoteSynthesizer : inner
+    
+    class ADSRSynthesizer extends AbstractSynthesizerDecorator {
+        - attackDuration: double
+        - decayDuration: double
+        - sustainLevel: double
+        - releaseDuration: double
+        --
+        + ADSRSynthesizer(inner: NoteSynthesizer, a: double, d: double, s: double, r: double)
+        + synthesize(note: Note, tempo: int, volume: double) : double[]
     }
 
+    class HarmonicSynthesizer extends AbstractSynthesizerDecorator {
+        - harmonicsCount : int
+        --
+        + HarmonicSynthesizer(inner: NoteSynthesizer, harmonicsCount: int)
+        + synthesize(note: Note, tempo: int, volume: double) : double[]
+    }
+    ' ===================================
+
     Instrument o-- PureNoteSynthesizer
-    HarmonicSynthesizer --> NoteSynthesizer : «decorates»
+    
+    ' Redefine decorator relationships using inheritance and composition
+    
 }
 
 ' ---------------- '
@@ -267,7 +290,7 @@ package Music {
     }
     Staff o-- "*" Notes.Note
     Staff o-- Synthesizer.Instrument
-    
+
     class Score {
         - tempo: int
         - staves: List<Staff>
@@ -277,7 +300,7 @@ package Music {
         + getStaves(): List<Staff>
         + getAllNotes(): List<Notes.Note>
     }
-    
+
     Score o-- "*" Staff
 }
 

@@ -13,7 +13,7 @@ import fr.univartois.butinfo.lensymphony.notes.Note;
  * @author Léo Leconte
  * @version 0.1.0
  */
-public abstract class AbstractSynthesizerDecorator implements NoteSynthesizer {
+protected abstract class AbstractSynthesizerDecorator implements NoteSynthesizer {
 
     /**
      * The synthesizer being decorated (the base sound generator).
