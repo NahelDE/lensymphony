@@ -233,6 +233,10 @@ package Synthesizer {
         + VIOLIN
         + GUITAR
         + SYNTH1
+        + SYNTH_BASS
+        + SNARE_DRUM
+        + OCARINA
+        + BIT_SOUND
         --
         final name: String
         final synthesizer: PureNoteSynthesizer
