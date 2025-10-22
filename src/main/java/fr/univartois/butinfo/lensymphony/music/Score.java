@@ -1,9 +1,5 @@
 package fr.univartois.butinfo.lensymphony.music;
 
-<<<<<<< HEAD
-public class Score {
-}
-=======
 import fr.univartois.butinfo.lensymphony.notes.Note;
 import java.util.List;
 import java.util.ArrayList;
@@ -59,4 +55,3 @@ public class Score {
         return allNotes;
     }
 }
->>>>>>> e12cdae0727e5c00bfd4f86917b01ff34a7d6ebb
