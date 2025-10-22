@@ -293,17 +293,6 @@ package Synthesizer {
     ComplexHarmonicSynthesizer ..> "BiFunction<Integer, Double, Double>" : utilise a
     ComplexHarmonicSynthesizer ..> Note : utilise dans synthesize
 }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-}
 
 ' ---------------- '
 ' Score Structure '
@@ -340,7 +329,6 @@ package Music {
 package Main {
     class LenSymphony {
         - {static} noteFactory: Notes.AbstractNoteFactory
-        - {static} noteSynthesizer: Synthesizer.NoteSynthesizer
         --
         + {static} main(args: String[]): void
     }
