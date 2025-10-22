@@ -9,30 +9,88 @@ package fr.univartois.butinfo.lensymphony.synthesizer;
  * @version 0.1.0
  */
 public enum Instrument {
-    /**
-     * The Piano instrument, using the default pure note synthesizer.
-     */
-    PIANO("Piano", PureNoteSynthesizer.getInstance()),
 
-    /**
-     * The Violin instrument, using the default pure note synthesizer.
-     */
-    VIOLIN("Violin", PureNoteSynthesizer.getInstance()),
+//    PIANO("Piano", PureNoteSynthesizer.getInstance()),
+//
+//
+//    VIOLIN("Violin", PureNoteSynthesizer.getInstance()),
+//
+//
+//    GUITAR("Guitar", PureNoteSynthesizer.getInstance()),
+//
+//
+//    SYNTH1("Rich Synth", new HarmonicSynthesizer(PureNoteSynthesizer.getInstance(), 10));
 
-    /**
-     * The Guitar instrument, using the default pure note synthesizer.
-     */
-    GUITAR("Guitar", PureNoteSynthesizer.getInstance()),
+    PIANO("Piano",
+            new ADSRSynthesizer(
+                    new ComplexHarmonicSynthesizer(
+                            PureNoteSynthesizer.getInstance(),
+                            10,
+                            i -> i, // h(i) = i
+                            (i, t) -> Math.exp(-2 * i * t) / i // a(i, t) = exp(-2*i*t)/i
+                    ),
+                    0.01, 0.3, 0.2, 0.5
+            )
+    ),
 
-    /**
-     * A rich, complex synthesizer tone created using the HarmonicNoteSynthesizer decorator
-     * with 15 harmonics (assuming this is the configuration chosen).
-     */
-    SYNTH1("Rich Synth", new HarmonicSynthesizer(PureNoteSynthesizer.getInstance(), 10));
+    VIOLIN("Violin",
+            new VibratoDecorator(
+                    new ADSRSynthesizer(
+                            new ComplexHarmonicSynthesizer(
+                                    PureNoteSynthesizer.getInstance(),
+                                    10,
+                                    i -> i,
+                                    (i, t) -> 1.0 / Math.sqrt(i) // simple harmonic decay
+                            ),
+                            0.1, 0.2, 0.7, 0.3
+                    ),
+                    0.01, 5
+            )
+    ),
 
-    /**
-     * The display name of the instrument.
-     */
+    GUITAR("Guitar",
+            new VibratoDecorator(
+                    new ADSRSynthesizer(
+                            new ComplexHarmonicSynthesizer(
+                                    PureNoteSynthesizer.getInstance(),
+                                    8,
+                                    i -> i,
+                                    (i, t) -> 1.5 / i
+                            ),
+                            0.008, 0.05, 0.2, 2.5
+                    ),
+                    0.02, 3
+            )
+    ),
+
+    FLUTE("Flute",
+            new VibratoDecorator(
+                    new NoiseSynthesizer(
+                            new ADSRSynthesizer(
+                                    new ComplexHarmonicSynthesizer(
+                                            PureNoteSynthesizer.getInstance(),
+                                            5,
+                                            i -> 2*i-1, // odd harmonics
+                                            (i, t) -> 1 / Math.pow(3, i-1)
+                                    ),
+                                    0.09, 0.0, 1.0, 0.3
+                            ),
+                            0.003
+                    ),
+                    0.01, 5
+            )
+    ),
+
+    SYNTH1("Rich Synth",
+            new ComplexHarmonicSynthesizer(
+                    PureNoteSynthesizer.getInstance(),
+                    10,
+                    i -> i,
+                    (i, t) -> 1.0 / Math.sqrt(i)
+            )
+    );
+
+
     final String name;
 
     /**

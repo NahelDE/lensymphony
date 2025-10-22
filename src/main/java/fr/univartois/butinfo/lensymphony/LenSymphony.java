@@ -91,18 +91,22 @@ public final class LenSymphony {
 
         // Init Staff List
         List<Staff> staves = new ArrayList<>();
-        Instrument defaultInstrument = Instrument.SYNTH1; //Default Instrument
 
-        // Creating a staff object from the parsed data.
+        Instrument[] instruments = Instrument.values();
+
+        int i = 0;
         for (List<Note> partNotes : handler.getParts().values()) {
-            Staff staff = new Staff(defaultInstrument);
+
+            Instrument instr = instruments[i % instruments.length];
+            Staff staff = new Staff(instr);
 
             for (Note note : partNotes) {
                 staff.addNote(note);
             }
-            staves.add(staff);
-        }
 
+            staves.add(staff);
+            i++;
+        }
         // Creating Score object
         Score score = new Score(handler.getTempo(), staves);
 
