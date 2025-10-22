@@ -240,7 +240,6 @@ package Synthesizer {
         + getName(): String
     }
 
-    ' === ADSR and Decorator additions ===
     abstract class AbstractSynthesizerDecorator implements NoteSynthesizer {
         - inner: NoteSynthesizer
         --
@@ -267,11 +266,15 @@ package Synthesizer {
         + HarmonicSynthesizer(inner: NoteSynthesizer, harmonicsCount: int)
         + synthesize(note: Note, tempo: int, volume: double) : double[]
     }
-    ' ===================================
 
     Instrument o-- PureNoteSynthesizer
     
-    ' Redefine decorator relationships using inheritance and composition
+    class NoiseSynthesizer extends AbstractSynthesizerDecorator {
+        - noiseLevel : double
+        --
+        + NoiseSynthesizer(inner: NoteSynthesizer, noiseLevel: double)
+        + synthesize(note: Note, tempo: int, volume: double) : double[]
+    }
     
 }
 
