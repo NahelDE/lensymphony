@@ -8,6 +8,8 @@ import java.util.List;
 
 /**
  * Represents a staff (sequence of notes played by an instrument)
+ *  @author Abderahmane Bouzara
+ *   @version 0.1.0
  */
 public class Staff implements Iterable<Note> {
 
