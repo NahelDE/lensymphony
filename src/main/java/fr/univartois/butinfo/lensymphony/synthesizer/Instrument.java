@@ -110,26 +110,6 @@ public enum Instrument {
             )
     ),
 
-    MARIMBA("Marimba",
-            new ADSRSynthesizer(
-                    new ComplexHarmonicSynthesizer(
-                            PureNoteSynthesizer.getInstance(),
-                            8, // peu d’harmoniques
-                            i -> i,
-                            (i, t) -> {
-                                // Les harmoniques du marimba s’éteignent vite, et sont légèrement inharmoniques
-                                double inharmonicity = 1 + 0.02 * i; // petites variations de fréquence
-                                double harmonicDecay = Math.exp(-3.5 * t * inharmonicity) / Math.pow(i, 1.3);
-                                return harmonicDecay;
-                            }
-                    ),
-                    0.002, // attaque rapide
-                    0.15,  // decay moyen (résonance naturelle du bois)
-                    0.3,   // sustain modéré
-                    0.4    // release doux
-            )
-    ),
-
     OCARINA("Ocarina",
             new NoiseSynthesizer(
                     new VibratoDecorator(
