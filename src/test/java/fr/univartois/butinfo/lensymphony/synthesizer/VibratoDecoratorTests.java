@@ -8,7 +8,7 @@ import fr.univartois.butinfo.lensymphony.notes.Note;
 /**
  * Unit tests for VibratoDecorator.
  */
-public class VibratoDecoratorTest {
+public class VibratoDecoratorTests {
 
     // Simple concrete Note class for testing
     static class TestNote implements Note {
