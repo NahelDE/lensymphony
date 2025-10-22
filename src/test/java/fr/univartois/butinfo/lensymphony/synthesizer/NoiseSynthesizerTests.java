@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import fr.univartois.butinfo.lensymphony.notes.Note;
 
-class NoiseSynthesizerTest {
+class NoiseSynthesizerTests {
 
     // Stub de NoteSynthesizer renvoyant un signal constant
         private record ConstantSynthesizer(double value) implements NoteSynthesizer {
