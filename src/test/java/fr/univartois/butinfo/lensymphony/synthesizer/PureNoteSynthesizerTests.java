@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Simple unit tests for the PureNoteSynthesizer singleton.
  */
-class PureNoteSynthesizerTest {
+class PureNoteSynthesizerTests {
 
     /**
      * A simple note implementation used only for testing.

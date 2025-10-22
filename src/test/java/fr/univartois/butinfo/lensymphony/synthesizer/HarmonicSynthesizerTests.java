@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * These tests rely on dummy implementations of {@link Note} and {@link NoteSynthesizer}
  * to validate harmonic generation and normalization behavior.
  */
-class HarmonicSynthesizerTest {
+class HarmonicSynthesizerTests {
 
     private static final int SAMPLE_RATE = NoteSynthesizer.SAMPLE_RATE;
 
