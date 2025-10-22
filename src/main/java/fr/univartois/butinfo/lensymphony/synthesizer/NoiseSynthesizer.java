@@ -14,14 +14,14 @@ import fr.univartois.butinfo.lensymphony.notes.Note;
  * s'(t) = s(t) + random(-b, b)
  * </pre>
  *
- * @author Léo Leconte
+ * @author Nahel Delille
  * @version 0.1.0
  */
 public final class NoiseSynthesizer extends AbstractSynthesizerDecorator {
 
     /**
      * The intensity of the white noise (b in the formula).
-     *
+     * A typical value is between 0.001 and 0.05.
      */
     private final double noiseLevel;
 
@@ -52,9 +52,10 @@ public final class NoiseSynthesizer extends AbstractSynthesizerDecorator {
      */
     @Override
     public double[] synthesize(Note note, int tempo, double volume) {
-        double[] samples = getInner().synthesize(note, tempo, volume);
+        double[] samples = super.synthesize(note, tempo, volume);
 
         for (int i = 0; i < samples.length; i++) {
+            // Generate a random value between -noiseLevel and +noiseLevel
             double noise = random.nextDouble(-noiseLevel, noiseLevel);
             samples[i] += noise;
         }
