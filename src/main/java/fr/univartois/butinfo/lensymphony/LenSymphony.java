@@ -97,8 +97,8 @@ public final class LenSymphony {
         int i = 0;
         for (List<Note> partNotes : handler.getParts().values()) {
 
-            Instrument instr = instruments[i % instruments.length];
-            Staff staff = new Staff(instr);
+            //Instrument instr = instruments[i % instruments.length];
+            Staff staff = new Staff(Instrument.OCARINA);
 
             for (Note note : partNotes) {
                 staff.addNote(note);
