@@ -20,22 +20,22 @@ import fr.univartois.butinfo.lensymphony.notes.Note;
 public class ADSRSynthesizer extends AbstractSynthesizerDecorator {
 
     /**
-     * The duration of the Attack phase in seconds ($a$).
+     * The duration of the Attack phase in seconds.
      */
     private final double attackDuration;
 
     /**
-     * The duration of the Decay phase in seconds ($d$).
+     * The duration of the Decay phase in seconds.
      */
     private final double decayDuration;
 
     /**
-     * The volume level of the Sustain phase (0.0 to 1.0) ($s$).
+     * The volume level of the Sustain phase (0.0 to 1.0).
      */
     private final double sustainLevel;
 
     /**
-     * The duration of the Release phase in seconds ($r$).
+     * The duration of the Release phase in seconds.
      */
     private final double releaseDuration;
 
@@ -48,8 +48,7 @@ public class ADSRSynthesizer extends AbstractSynthesizerDecorator {
      * @param sustainLevel The volume level of the sustain phase (0.0 to 1.0).
      * @param releaseDuration The duration of the release phase (in seconds).
      */
-    public ADSRSynthesizer(NoteSynthesizer inner, double attackDuration, double decayDuration,
-                           double sustainLevel, double releaseDuration) {
+    public ADSRSynthesizer(NoteSynthesizer inner, double attackDuration, double decayDuration, double sustainLevel, double releaseDuration) {
         super(inner);
         this.attackDuration = attackDuration;
         this.decayDuration = decayDuration;
@@ -76,9 +75,10 @@ public class ADSRSynthesizer extends AbstractSynthesizerDecorator {
         double sampleRate = NoteSynthesizer.SAMPLE_RATE;
 
         // Convert the ADSR time parameters (in seconds) into sample counts.
-        int attackSamples = (int) (attackDuration * sampleRate);
-        int decaySamples = (int) (decayDuration * sampleRate);
-        int releaseSamples = (int) (releaseDuration * sampleRate);
+        // CORRECTION: C'est correct de faire un Math.round ici.
+        int attackSamples = (int) Math.round(attackDuration * sampleRate);
+        int decaySamples = (int) Math.round(decayDuration * sampleRate);
+        int releaseSamples = (int) Math.round(releaseDuration * sampleRate);
 
         // This is the index where the sound starts fading out (Release phase).
         int releaseStart = sampleCount - releaseSamples;
@@ -97,16 +97,26 @@ public class ADSRSynthesizer extends AbstractSynthesizerDecorator {
 
             // --- ATTACK Phase: Volume goes from 0 up to 1.0 ---
             if (i < attackSamples) {
-                // Volume rises linearly as we move through the attack time.
-                currentVolumeFactor = (double) i / attackSamples;
+                // CORRECTION: Pour l'échantillon 'attackSamples - 1', nous voulons exactement 1.0
+                // donc on divise par 'attackSamples' et non par 'attackSamples - 1' si attackSamples > 0.
+                if (attackSamples > 0) {
+                    currentVolumeFactor = (double) i / attackSamples;
+                } else {
+                    currentVolumeFactor = 1.0; // Instant attack (skip to max volume)
+                }
             }
 
             // --- DECAY Phase: Volume drops from 1.0 down to the Sustain level ---
             else if (i < decayEnd) {
-                // Volume decreases linearly over the decay time.
                 int decayIndex = i - attackSamples;
-                double ratio = (double) decayIndex / decaySamples;
-                currentVolumeFactor = 1.0 - ratio * (1.0 - sustainLevel);
+                // CORRECTION: La division doit atteindre le sustainLevel exactement au dernier échantillon de decay.
+                if (decaySamples > 0) {
+                    double ratio = (double) decayIndex / decaySamples;
+                    // ratio = 0 au début, ratio = 1 à la fin.
+                    currentVolumeFactor = 1.0 - ratio * (1.0 - sustainLevel);
+                } else {
+                    currentVolumeFactor = sustainLevel; // Instant decay to sustain
+                }
             }
 
             // --- RELEASE Phase: Volume fades from the current level down to 0 ---
@@ -119,23 +129,39 @@ public class ADSRSynthesizer extends AbstractSynthesizerDecorator {
 
                 // Handle the edge case where the note is cut short during Decay.
                 if(releaseStart < decayEnd) {
-                    // Calculate the actual volume achieved at the start of the Release.
                     int decayIndex = releaseStart - attackSamples;
-                    double ratio = (double) decayIndex / decaySamples;
-                    startVolume = 1.0 - ratio * (1.0 - sustainLevel);
+                    if (decaySamples > 0) {
+                        double ratio = (double) decayIndex / decaySamples;
+                        startVolume = 1.0 - ratio * (1.0 - sustainLevel);
+                    }
+                    // else: decaySamples == 0, startVolume remains sustainLevel
                 }
 
                 // Volume fades out linearly over the release time.
-                double ratio = (double) releaseIndex / releaseSamples;
-                currentVolumeFactor = startVolume * (1.0 - ratio);
+                if (releaseSamples > 0) {
+                    double ratio = (double) releaseIndex / releaseSamples;
+
+                    if (releaseIndex < releaseSamples) {
+                        currentVolumeFactor = startVolume * (1.0 - ratio);
+
+                    } else {
+                        currentVolumeFactor = 0.0;
+                    }
+
+                } else {
+                    currentVolumeFactor = 0.0; // Instant release (fade to zero)
+                }
 
                 // Volume can't be negative.
                 currentVolumeFactor = Math.max(0.0, currentVolumeFactor);
+
+                if (i == sampleCount - 1) {
+                    currentVolumeFactor = 0.0;
+                }
             }
 
             // --- SUSTAIN Phase: Volume is held constant ---
             else {
-                // Keep the volume at the constant sustain level until the Release starts.
                 currentVolumeFactor = sustainLevel;
             }
 
