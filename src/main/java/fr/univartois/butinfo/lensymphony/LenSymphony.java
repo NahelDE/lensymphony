@@ -91,11 +91,7 @@ public final class LenSymphony {
         int i = 0;
         for (List<Note> partNotes : handler.getParts().values()) {
 
-            Instrument instr = instruments[i % instruments.length];
-            Staff staff = new Staff(instr);
-
-            //To test each instrument independently, modify the (instrument)
-            //Staff staff = new Staff(Instrument.(instrument))
+            Staff staff = new Staff(instruments[i % instruments.length]);
 
             for (Note note : partNotes) {
                 staff.addNote(note);
