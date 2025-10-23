@@ -18,14 +18,14 @@ import fr.univartois.butinfo.lensymphony.notes.Note;
 public class TriangleSynthesizer implements NoteSynthesizer {
 
     /**
-     * The number of inharmonic frequencies combined to produce the sound.
+     * The number of inharmonic frequencies combined to produce     the sound.
      */
     private static final int HARMONICS_COUNT = 6;
 
     /**
      * Singleton instance of this synthesizer.
      */
-    private static TriangleSynthesizer instance;
+    private static final TriangleSynthesizer INSTANCE=new TriangleSynthesizer();
 
     /**
      * Private constructor to prevent direct instantiation.
@@ -39,10 +39,7 @@ public class TriangleSynthesizer implements NoteSynthesizer {
      * @return The singleton instance.
      */
     public static TriangleSynthesizer getInstance() {
-        if (instance == null) {
-            instance = new TriangleSynthesizer();
-        }
-        return instance;
+        return INSTANCE;
     }
 
     /**
@@ -66,7 +63,9 @@ public class TriangleSynthesizer implements NoteSynthesizer {
         int sampleRate = NoteSynthesizer.SAMPLE_RATE;
         int length = (int) (duration * sampleRate);
         double[] result = new double[length];
-
+        if (note.getFrequency()==0){
+            return result;
+        }
         for (int i = 0; i < length; i++) {
             double t = i / (double) sampleRate;
             double value = 0.0;

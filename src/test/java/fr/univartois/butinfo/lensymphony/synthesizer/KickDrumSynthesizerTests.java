@@ -4,7 +4,7 @@ import fr.univartois.butinfo.lensymphony.notes.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-class KickDrumSynthesizerTest {
+class KickDrumSynthesizerTests {
 
     @Test
     void testSingleton() {

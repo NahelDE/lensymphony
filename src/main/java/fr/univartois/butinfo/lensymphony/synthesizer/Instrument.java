@@ -155,6 +155,11 @@ public enum Instrument {
     CYMBAL("Cymbal",
            CymbalNoteSynthesizer.getInstance()
     ),
+
+    XYLOPHONE("Xylophone",
+            XylophoneSynthesizer.getInstance()
+    ),
+
     TIMPANI("Timpani",
             TimpaniSynthesizer.getInstance()
     );
