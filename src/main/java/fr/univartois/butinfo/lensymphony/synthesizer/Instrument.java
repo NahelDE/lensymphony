@@ -82,6 +82,9 @@ public enum Instrument {
     // --------------------------------------------------------------------------------------------------
     // INSTRUMENTS AJOUTÉS
     // --------------------------------------------------------------------------------------------------
+    TRIANGLE("Triangle",
+            TriangleSynthesizer.getInstance()
+    ),
 
     SYNTH_BASS("Synth Bass",
             new ADSRSynthesizer(
