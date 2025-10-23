@@ -159,9 +159,14 @@ public enum Instrument {
                     9.0    // vibrato rapide (9 Hz ≈ typique des chiptunes)
             )
     ),
+
+
+    KICK_DRUM("Kick Drum", KickDrumSynthesizer.getInstance()),
+
     CYMBAL("Cymbal",
            CymbalNoteSynthesizer.getInstance()
     );
+
 
     final String name;
 
