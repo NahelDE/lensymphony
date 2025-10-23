@@ -297,9 +297,9 @@ package Synthesizer {
         + synthesize(note: Note, tempo: int, volume: double) : double[]
     }
     
-    ComplexHarmonicSynthesizer ..> IntUnaryOperator : utilise h
-    ComplexHarmonicSynthesizer ..> "BiFunction<Integer, Double, Double>" : utilise a
-    ComplexHarmonicSynthesizer ..> Note : utilise dans synthesize
+    ComplexHarmonicSynthesizer ..> IntUnaryOperator : << uses >>
+    ComplexHarmonicSynthesizer ..> "BiFunction<Integer, Double, Double>" : << uses >>
+    ComplexHarmonicSynthesizer ..> Note : << uses >>
     
     class KickDrumSynthesizer implements NoteSynthesizer{
         - {static} INSTANCE : KickDrumSynthesizer
@@ -314,7 +314,7 @@ package Synthesizer {
 
     KickDrumSynthesizer --> Notes.Note : << uses >>
     
-class TriangleSynthesizer {
+    class TriangleSynthesizer {
     - HARMONICS_COUNT: int = 6
     - INSTANCE: TriangleSynthesizer
     --
@@ -323,8 +323,6 @@ class TriangleSynthesizer {
     + synthesize(note: Notes.Note, tempo: int, volume: double): double[]
 }
 <<Singleton>> TriangleSynthesizer
-
-
 }
 
 ' ---------------- '
@@ -354,6 +352,7 @@ package Music {
     }
 
     Score o-- "*" Staff
+}
 }
 
 ' ------------ '
