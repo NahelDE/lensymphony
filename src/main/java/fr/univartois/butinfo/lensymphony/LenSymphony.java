@@ -86,12 +86,20 @@ public final class LenSymphony {
         // Init Staff List
         List<Staff> staves = new ArrayList<>();
 
-        Instrument[] instruments = Instrument.values();
+        Instrument[] chosenInstruments = {
+                Instrument.KICK_DRUM,
+                Instrument.PIANO,
+                Instrument.FLUTE
+        };
 
         int i = 0;
         for (List<Note> partNotes : handler.getParts().values()) {
 
-            Staff staff = new Staff(instruments[i % instruments.length]);
+            Instrument instr = chosenInstruments[i % chosenInstruments.length];
+            Staff staff = new Staff(instr);
+
+            //To test each instrument independently, modify the (instrument)
+            //Staff staff = new Staff(Instrument.(instrument))
 
             for (Note note : partNotes) {
                 staff.addNote(note);
