@@ -10,7 +10,7 @@ synthesize the sound of a complete musical piece using virtual instruments.
 This library is composed of the following classes:
 
 ```plantuml
-@startuml LenSymphony
+@startuml
 
 hide empty members
 skinparam classAttributeIconSize 0
@@ -300,6 +300,19 @@ package Synthesizer {
     ComplexHarmonicSynthesizer ..> IntUnaryOperator : utilise h
     ComplexHarmonicSynthesizer ..> "BiFunction<Integer, Double, Double>" : utilise a
     ComplexHarmonicSynthesizer ..> Note : utilise dans synthesize
+    
+    class KickDrumSynthesizer implements NoteSynthesizer{
+        - {static} INSTANCE : KickDrumSynthesizer
+        - {static} F_START : double = 60.0
+        - {static} F_END : double = 40.0
+        - {static} DECAY : double = 5.0
+        --
+        - KickDrumSynthesizer()
+        + {static} getInstance() : KickDrumSynthesizer
+        + synthesize(note: Note, tempo: int, volume: double) : double[]
+    }
+
+    KickDrumSynthesizer --> Notes.Note : << uses >>
 }
 
 ' ---------------- '
@@ -372,12 +385,12 @@ package Main {
 | Application of an ADSR envelope to the sound of a note |                       | Maxence     |
 | Application of a vibrato to the sound of a note        |                       | Abderahmane |
 | Addition of random noise to the sound of a note        |                       | Nahel       |
-| Synthesis of the bass drum sound                       |                       |             |
-| Synthesis of the snare drum sound                      |                       |             |
-| Synthesis of the cymbal sound                          |                       |             |
-| Synthesis of the triangle sound                        |                       |             |
-| Synthesis of the timpani sound                         |                       |             |
-| Synthesis of the xylophone sound                       |                       |             |
+| Synthesis of the bass drum sound                       |                       | Nahel       |
+| Synthesis of the snare drum sound                      |                       | Maxence     |
+| Synthesis of the cymbal sound                          |                       | Abderahmane |
+| Synthesis of the triangle sound                        |                       | Léo         |
+| Synthesis of the timpani sound                         |                       | Abderahmane |
+| Synthesis of the xylophone sound                       |                       | Nahel       |
 | Definition of virtual instruments                      |                       | Maxence     |
 | Synthesis of the ensemble piece sound                  |                       |             |
 | Command line management                                |                       |             |

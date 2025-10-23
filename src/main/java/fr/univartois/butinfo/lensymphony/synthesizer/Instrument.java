@@ -80,7 +80,7 @@ public enum Instrument {
     ),
 
     // --------------------------------------------------------------------------------------------------
-    // INSTRUMENTS AJOUTÉS
+    // Added Instruments
     // --------------------------------------------------------------------------------------------------
     TRIANGLE("Triangle",
             TriangleSynthesizer.getInstance()
@@ -99,18 +99,7 @@ public enum Instrument {
     ),
 
     SNARE_DRUM("Snare Drum",
-            new ADSRSynthesizer(
-                    new NoiseSynthesizer(
-                            new ComplexHarmonicSynthesizer(
-                                    PureNoteSynthesizer.getInstance(),
-                                    2,
-                                    i -> i,
-                                    (i, t) -> 1.0 / i
-                            ),
-                            0.5 // Volume du bruit augmenté pour plus de "craquement"
-                    ),
-                    0.001, 0.1, 0.0, 0.05 // A(clic), D(court), S(zéro), R(court)
-            )
+            SnareDrumSynthesizer.getInstance()
     ),
 
     OCARINA("Ocarina",
@@ -147,18 +136,29 @@ public enum Instrument {
                             new ComplexHarmonicSynthesizer(
                                     PureNoteSynthesizer.getInstance(),
                                     15,
-                                    i -> 2 * i - 1, // harmoniques impaires = onde carrée
-                                    (i, t) -> 1.0 / (2 * i - 1) // pas de déclin temporel -> son plus "numérique"
+                                    i -> 2 * i - 1,
+                                    (i, t) -> 1.0 / (2 * i - 1)
                             ),
-                            0.005, // attaque très rapide
-                            0.02,  // decay quasi nul
-                            0.9,   // sustain élevé
-                            0.1    // release court
+                            0.005,
+                            0.02,
+                            0.9,
+                            0.1
                     ),
-                    0.005, // vibrato léger (amplitude faible)
-                    9.0    // vibrato rapide (9 Hz ≈ typique des chiptunes)
+                    0.005,
+                    9.0
             )
+    ),
+
+
+    KICK_DRUM("Kick Drum", KickDrumSynthesizer.getInstance()),
+
+    CYMBAL("Cymbal",
+           CymbalNoteSynthesizer.getInstance()
+    ),
+    TIMPANI("Timpani",
+            TimpaniSynthesizer.getInstance()
     );
+
 
     final String name;
 
