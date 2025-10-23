@@ -14,22 +14,22 @@ import java.util.Random;
  */
 public final class CymbalNoteSynthesizer implements NoteSynthesizer {
 
-    /** Attack duration in seconds (how fast the sound reaches full volume). */
+    // Attack duration in seconds (how fast the sound reaches full volume).
     private static final double ATTACK = 0.01;
 
-    /** Decay duration in seconds (how quickly the sound fades away). */
+    // Decay duration in seconds (how quickly the sound fades away).
     private static final double DECAY = 0.3;
 
-    /** Angular frequency constant for the cymbal tone (4000π radians/s). */
+    // Angular frequency constant for the cymbal tone (4000π radians/s).
     private static final double OMEGA = 4000 * Math.PI;
 
-    /** Singleton instance of the synthesizer. */
+    // Singleton instance of the synthesizer.
     private static final CymbalNoteSynthesizer INSTANCE = new CymbalNoteSynthesizer();
 
-    /** Random number generator for white noise. */
+    // Random number generator for white noise.
     private final Random random = new Random();
 
-    /** Private constructor (singleton pattern). */
+    // Private constructor (singleton pattern).
     private CymbalNoteSynthesizer() {}
 
     /**
@@ -51,26 +51,26 @@ public final class CymbalNoteSynthesizer implements NoteSynthesizer {
      */
     @Override
     public double[] synthesize(Note note, int tempo, double volume) {
-        // Skip rests (atonal instrument)
-        if (note.getFrequency() == 0) {
-            return new double[0];
-        }
 
         // Calculate total duration of the note in seconds
         int durationMs = note.getDuration(tempo);
         int length = (int) (SAMPLE_RATE * (durationMs / 1000.0));
         double[] samples = new double[length];
-
+        if (note.getFrequency() == 0) {
+            return samples;
+        }
         for (int i = 0; i < length; i++) {
             double t = i / (double) SAMPLE_RATE;
 
             // Amplitude envelope e(t)
-            double envelope = (t < ATTACK)
-                    ? (t / ATTACK)
-                    : Math.exp((ATTACK - t) / DECAY);
-
+            double envelope;
+            if (t < ATTACK) {
+                envelope = t / ATTACK; // Attack phase
+            } else {
+                envelope = Math.exp((ATTACK - t) / DECAY); // Decay phase
+            }
             // White noise in range [-1, 1]
-            double noise = (random.nextDouble() * 2) - 1;
+            double noise = (random.nextDouble(-1,1) );
 
             // Final sample value
             samples[i] = volume * envelope * noise * Math.sin(OMEGA * t);

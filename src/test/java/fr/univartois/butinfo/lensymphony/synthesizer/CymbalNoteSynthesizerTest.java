@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CymbalNoteSynthesizerTest {
 
-    /** Minimal test note (lets us choose frequency & duration). */
+    /** Tiny inline Note stub for tests. */
     private static Note note(double frequencyHz, int durationMs) {
         return new Note() {
             @Override public double getFrequency() { return frequencyHz; }
@@ -16,61 +16,80 @@ class CymbalNoteSynthesizerTest {
     }
 
     @Test
-    void restProducesEmptyArray() {
+    void restProducesZeroFilledArrayWithExpectedLength() {
         var synth = CymbalNoteSynthesizer.getInstance();
-        var rest = note(0.0, 500); // frequency = 0 => rest
-        double[] samples = synth.synthesize(rest, 120, 1.0);
+
+        int tempo = 120;
+        int durationMs = 300;
+        var rest = note(0.0, durationMs);
+
+        double[] samples = synth.synthesize(rest, tempo, 1.0);
+
+        int expected = (int) (NoteSynthesizer.SAMPLE_RATE * (durationMs / 1000.0));
         assertNotNull(samples);
-        assertEquals(0, samples.length, "A rest must produce no samples.");
+        assertEquals(expected, samples.length, "Rest should return a zero-filled array of expected length.");
+
+        for (double s : samples) {
+            assertEquals(0.0, s, 0.0, "All samples must be exactly zero for a rest.");
+        }
     }
 
     @Test
     void nonRestProducesSamplesOfExpectedLength() {
         var synth = CymbalNoteSynthesizer.getInstance();
-        var n = note(440.0, 250); // 250 ms
-        double[] samples = synth.synthesize(n, 120, 0.8);
 
+        int tempo = 100;
+        int durationMs = 250;
+        var n = note(440.0, durationMs);
+
+        double[] samples = synth.synthesize(n, tempo, 0.8);
+
+        int expected = (int) (NoteSynthesizer.SAMPLE_RATE * (durationMs / 1000.0));
         assertNotNull(samples);
-        int expectedLen = (int) (NoteSynthesizer.SAMPLE_RATE * (250 / 1000.0));
-        // Allow a 1-sample rounding tolerance
-        assertTrue(Math.abs(samples.length - expectedLen) <= 1,
-                "Length should match duration at SAMPLE_RATE.");
+        assertEquals(expected, samples.length, "Length should match duration at SAMPLE_RATE.");
     }
 
     @Test
-    void samplesAreWithinRange() {
+    void samplesAreFiniteAndWithinRange() {
         var synth = CymbalNoteSynthesizer.getInstance();
         var n = note(440.0, 200);
-        double[] samples = synth.synthesize(n, 120, 1.0);
 
-        // Cymbal has noise; ensure values are finite and inside [-1, 1] (with tiny epsilon).
+        double[] samples = synth.synthesize(n, 120, 1.0);
+        assertTrue(samples.length > 0);
+
         for (double s : samples) {
             assertTrue(Double.isFinite(s), "Samples must be finite numbers.");
-            assertTrue(s <= 1.0001 && s >= -1.0001, "Samples should be in [-1, 1].");
+            // Allow tiny numerical wiggle
+            assertTrue(s >= -1.0001 && s <= 1.0001, "Samples should lie in [-1, 1].");
         }
     }
 
     @Test
-    void envelopeRoughlyDecaysOverTime() {
+    void envelopeDecaysOnAverage() {
         var synth = CymbalNoteSynthesizer.getInstance();
-        var n = note(440.0, 400); // 400 ms
+        var n = note(440.0, 400);
+
         double[] samples = synth.synthesize(n, 120, 1.0);
+        assertTrue(samples.length > 0);
 
-        // Compare absolute average of the first 50 ms vs last 50 ms; last should be lower.
         int sr = NoteSynthesizer.SAMPLE_RATE;
-        int window = (int)(0.05 * sr); // 50 ms
-        assertTrue(samples.length > 2 * window, "Sample too short for decay check.");
+        int win = (int) (0.05 * sr); // 50 ms window
 
-        double earlyAvg = averageAbs(samples, 0, window);
-        double lateAvg  = averageAbs(samples, samples.length - window, samples.length);
+        // Need enough length for two windows
+        assertTrue(samples.length > 3 * win, "Sample too short for decay check.");
 
-        assertTrue(lateAvg < earlyAvg * 0.8,
-                "Amplitude envelope should decay (late amplitude << early amplitude).");
+        double early = avgAbs(samples, win, 2 * win);                                  // around 50–100 ms
+        double late  = avgAbs(samples, samples.length - 2 * win, samples.length - win); // last 100–50 ms
+
+        // Late average amplitude should be clearly lower than early (envelope decay)
+        assertTrue(late < early * 0.8, "Amplitude envelope should decay over time.");
     }
 
-    private static double averageAbs(double[] a, int from, int to) {
+    private static double avgAbs(double[] a, int from, int to) {
+        from = Math.max(0, from);
+        to = Math.min(a.length, to);
         double sum = 0;
         for (int i = from; i < to; i++) sum += Math.abs(a[i]);
-        return sum / (to - from);
+        return sum / Math.max(1, (to - from));
     }
 }
