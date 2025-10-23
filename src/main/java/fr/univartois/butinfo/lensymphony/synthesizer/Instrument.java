@@ -82,6 +82,9 @@ public enum Instrument {
     // --------------------------------------------------------------------------------------------------
     // INSTRUMENTS AJOUTÉS
     // --------------------------------------------------------------------------------------------------
+    TRIANGLE("Triangle",
+            TriangleSynthesizer.getInstance()
+    ),
 
     SYNTH_BASS("Synth Bass",
             new ADSRSynthesizer(
@@ -157,7 +160,13 @@ public enum Instrument {
             )
     ),
 
-    KICK_DRUM("Kick Drum", KickDrumSynthesizer.getInstance());
+
+    KICK_DRUM("Kick Drum", KickDrumSynthesizer.getInstance()),
+
+    CYMBAL("Cymbal",
+           CymbalNoteSynthesizer.getInstance()
+    );
+
 
     final String name;
 
