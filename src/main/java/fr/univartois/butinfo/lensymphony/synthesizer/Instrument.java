@@ -161,7 +161,11 @@ public enum Instrument {
     ),
     CYMBAL("Cymbal",
            CymbalNoteSynthesizer.getInstance()
+    ),
+    TIMPANI("Timpani",
+            TimpaniSynthesizer.getInstance()
     );
+
 
     final String name;
 
