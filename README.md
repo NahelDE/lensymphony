@@ -215,6 +215,19 @@ package Synthesizer {
         + getSamples(): double[]
     }
 
+    class SnareDrumSynthesizer implements NoteSynthesizer {
+        - {static} instance: SnareDrumSynthesizer
+        - {static} ATTACK: double
+        - {static} DECAY: double
+        - random: Random
+        --
+        - SnareDrumSynthesizer()
+        + {static} getInstance(): SnareDrumSynthesizer
+        + synthesize(note: Notes.Note, tempo: int, volume: double)
+    }
+    
+    SnareDrumSynthesizer --> Notes.Note : << uses >>
+
     class PureNoteSynthesizer implements NoteSynthesizer {
         - {static} INSTANCE: PureNoteSynthesizer
         --
@@ -232,11 +245,16 @@ package Synthesizer {
         + PIANO
         + VIOLIN
         + GUITAR
+        + FLUTE
         + SYNTH1
+        + TRIANGLE
         + SYNTH_BASS
         + SNARE_DRUM
         + OCARINA
         + BIT_SOUND
+        + KICK_DRUM
+        + CYMBAL
+        + TIMPANI
         --
         final name: String
         final synthesizer: PureNoteSynthesizer
