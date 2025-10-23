@@ -25,12 +25,12 @@ public class SnareDrumSynthesizer implements NoteSynthesizer {
     /**
      * The duration of the Attack phase in seconds (the 'a' in the formula).
      */
-    private static final double ATTACK_DURATION = 0.005;
+    private static final double ATTACK = 0.005;
 
     /**
      * The factor used in the exponential Decay phase (15.0 in the formula).
      */
-    private static final double DECAY_FACTOR = 15.0;
+    private static final double DECAY = 15.0;
 
     /**
      * A random number generator used to create the noise component.
@@ -70,41 +70,42 @@ public class SnareDrumSynthesizer implements NoteSynthesizer {
         int sampleCount = (int) Math.round(durationSeconds * NoteSynthesizer.SAMPLE_RATE);
         double[] samples = new double[sampleCount];
 
-        double attackDuration = ATTACK_DURATION;
+        double attackDuration = ATTACK;
 
-        // Process every single audio sample.
-        for (int i = 0; i < sampleCount; i++) {
+        if(note.getFrequency() > 0.0){
+            // Process every single audio sample.
+            for (int i = 0; i < sampleCount; i++) {
 
-            // Time 't' in seconds for the current sample.
-            double t = (double) i / NoteSynthesizer.SAMPLE_RATE;
-            double envelope;
+                // Time 't' in seconds for the current sample.
+                double t = (double) i / NoteSynthesizer.SAMPLE_RATE;
+                double envelope;
 
-            // 1. Calculate the envelope e(t)
-            if (t < attackDuration) {
-                // Attack: e(t) = t / a
-                if (attackDuration > 0.0) {
-                    envelope = t / attackDuration;
+                // 1. Calculate the envelope e(t)
+                if (t < attackDuration) {
+                    // Attack: e(t) = t / a
+                    if (attackDuration > 0.0) {
+                        envelope = t / attackDuration;
+                    } else {
+                        envelope = 1.0; // Instant attack
+                    }
                 } else {
-                    envelope = 1.0; // Instant attack
+                    // Decay: e(t) = exp(15 * (a - t))
+                    // Since t >= a, (a - t) is negative, ensuring decay.
+                    envelope = Math.exp(DECAY * (attackDuration - t));
                 }
-            } else {
-                // Decay: e(t) = exp(15 * (a - t))
-                // Since t >= a, (a - t) is negative, ensuring decay.
-                envelope = Math.exp(DECAY_FACTOR * (attackDuration - t));
-            }
 
-            // 2. Generate noise: random(-1, 1)
-            double noise = random.nextDouble() * 2.0 - 1.0;
+                // 2. Generate noise: random(-1, 1)
+                double noise = random.nextDouble(-1.0, 1.0);
 
-            // 3. Apply the full formula: s(t) = V * e(t) * noise
-            samples[i] = volume * envelope * noise;
+                // 3. Apply the full formula: s(t) = V * e(t) * noise
+                samples[i] = volume * envelope * noise;
 
-            // Ensure the very last sample of the array is exactly 0.0 to prevent clicks.
-            if (i == sampleCount - 1) {
-                samples[i] = 0.0;
+                // Ensure the very last sample of the array is exactly 0.0 to prevent clicks.
+                if (i == sampleCount - 1) {
+                    samples[i] = 0.0;
+                }
             }
         }
-
         return samples;
     }
 }
