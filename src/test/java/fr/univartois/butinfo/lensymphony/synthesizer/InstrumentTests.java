@@ -12,14 +12,13 @@ import org.junit.jupiter.api.Test;
  * These tests ensure:
  * 1. All instrument constants are initialized with the correct display names.
  * 2. Every instrument has a non-null synthesizer instance.
- * 3. Specialized instruments (percussion) correctly reference their respective singleton instances.
- * 4. Decorated instruments are of the expected top-level decorator type.
+ * 3. Specialized instruments (percussion/unique) correctly reference their respective singleton instances.
+ * 4. Decorated instruments are of the expected top-level decorator type (ADSR or Decorator).
  */
 public class InstrumentTests {
 
     /**
-     * Tests that a representative set of instrument constants are initialized
-     * with the expected display names.
+     * Tests that all instrument constants are initialized with the expected display names.
      */
     @Test
     void testInstrumentNames() {
@@ -35,10 +34,9 @@ public class InstrumentTests {
         assertEquals("Bit Sound", Instrument.BIT_SOUND.getName(), "The name for BIT_SOUND should be 'Bit Sound'.");
         assertEquals("Kick Drum", Instrument.KICK_DRUM.getName(), "The name for KICK_DRUM should be 'Kick Drum'.");
         assertEquals("Cymbal", Instrument.CYMBAL.getName(), "The name for CYMBAL should be 'Cymbal'.");
+        assertEquals("Xylophone", Instrument.XYLOPHONE.getName(), "The name for XYLOPHONE should be 'Xylophone'.");
         assertEquals("Timpani", Instrument.TIMPANI.getName(), "The name for TIMPANI should be 'Timpani'.");
-
     }
-
     /**
      * Tests that the synthesizer field for EVERY instrument constant is not null,
      * confirming successful initialization.
@@ -51,8 +49,10 @@ public class InstrumentTests {
     }
 
     /**
-     * Tests that specialized percussion instruments correctly reference their
+     * Tests that specialized percussion/unique instruments correctly reference their
      * unique singleton instances.
+     * * NOTE: This assumes classes like XylophoneSynthesizer and CymbalNoteSynthesizer
+     * implement the singleton pattern with a public static getInstance() method.
      */
     @Test
     void testSpecializedSynthesizerSingletons() {
@@ -62,27 +62,31 @@ public class InstrumentTests {
         assertSame(CymbalNoteSynthesizer.getInstance(), Instrument.CYMBAL.getSynthesizer(), "CYMBAL must reference CymbalNoteSynthesizer's singleton.");
         assertSame(TimpaniSynthesizer.getInstance(), Instrument.TIMPANI.getSynthesizer(), "TIMPANI must reference TimpaniSynthesizer's singleton.");
         assertSame(TriangleSynthesizer.getInstance(), Instrument.TRIANGLE.getSynthesizer(), "TRIANGLE must reference TriangleSynthesizer's singleton.");
+        // XYLOPHONE must be a singleton if it's not a decorator chain.
+        // NOTE: If XylophoneSynthesizer is a singleton, vous avez besoin de cette assertion.
+        // Si ce n'est pas un singleton, vous devez vérifier son type dans testDecoratedSynthesizerTypes.
+        assertSame(XylophoneSynthesizer.getInstance(), Instrument.XYLOPHONE.getSynthesizer(), "XYLOPHONE must reference XylophoneSynthesizer's singleton.");
     }
-
     /**
      * Tests the top-level type of decorated synthesizers.
-     * This ensures the decorator chain starts with the expected class (e.g., ADSR, Vibrato).
+     * This ensures the decorator chain starts with the expected class (e.g., ADSR, Vibrato, Noise).
      */
     @Test
     void testDecoratedSynthesizerTypes() {
-        // PIANO should start with ADSR
+        // --- Instruments starting with ADSRSynthesizer ---
         assertTrue(Instrument.PIANO.getSynthesizer() instanceof ADSRSynthesizer, "PIANO synthesizer should be an ADSRSynthesizer.");
+        assertTrue(Instrument.SYNTH_BASS.getSynthesizer() instanceof ADSRSynthesizer, "SYNTH_BASS synthesizer should be an ADSRSynthesizer.");
 
-        // VIOLIN should start with Vibrato
+        // --- Instruments starting with VibratoDecorator ---
         assertTrue(Instrument.VIOLIN.getSynthesizer() instanceof VibratoDecorator, "VIOLIN synthesizer should be a VibratoDecorator.");
-
-        // FLUTE should start with Vibrato
+        assertTrue(Instrument.GUITAR.getSynthesizer() instanceof VibratoDecorator, "GUITAR synthesizer should be a VibratoDecorator."); // AJOUT
         assertTrue(Instrument.FLUTE.getSynthesizer() instanceof VibratoDecorator, "FLUTE synthesizer should be a VibratoDecorator.");
+        assertTrue(Instrument.BIT_SOUND.getSynthesizer() instanceof VibratoDecorator, "BIT_SOUND synthesizer should be a VibratoDecorator."); // AJOUT
 
-        // OCARINA should start with NoiseSynthesizer
+        // --- Instruments starting with NoiseSynthesizer ---
         assertTrue(Instrument.OCARINA.getSynthesizer() instanceof NoiseSynthesizer, "OCARINA synthesizer should be a NoiseSynthesizer.");
 
-        // SYNTH1 should be a ComplexHarmonicSynthesizer (no top-level decorator)
+        // --- Instruments without top-level decorator (just the base synthesis logic) ---
         assertTrue(Instrument.SYNTH1.getSynthesizer() instanceof ComplexHarmonicSynthesizer, "SYNTH1 synthesizer should be a ComplexHarmonicSynthesizer.");
     }
 }
