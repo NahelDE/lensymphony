@@ -155,7 +155,9 @@ public enum Instrument {
                     0.005, // vibrato léger (amplitude faible)
                     9.0    // vibrato rapide (9 Hz ≈ typique des chiptunes)
             )
-    );
+    ),
+
+    KICK_DRUM("Kick Drum", KickDrumSynthesizer.getInstance());
 
     final String name;
 
