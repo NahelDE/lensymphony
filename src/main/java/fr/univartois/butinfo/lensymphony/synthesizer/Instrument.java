@@ -155,6 +155,9 @@ public enum Instrument {
                     0.005, // vibrato léger (amplitude faible)
                     9.0    // vibrato rapide (9 Hz ≈ typique des chiptunes)
             )
+    ),
+    CYMBAL("Cymbal",
+           CymbalNoteSynthesizer.getInstance()
     );
 
     final String name;
