@@ -332,16 +332,15 @@ package Synthesizer {
 
     KickDrumSynthesizer --> Notes.Note : << uses >>
     
-    class XylophoneSynthesizer implements NoteSynthesizer {
-        - {static} N_HARMONICS: int = 5
-        - {static} GLOBAL_DECAY: double = 3.0
-        - {static} INSTANCE: XylophoneSynthesizer
-        --
-        + {static} getInstance(): XylophoneSynthesizer
-        + synthesize(note: Notes.Note, tempo: int, volume: double): double[]
-    }
-
-    XylophoneSynthesizer --> Notes.Note : << uses >>
+    class TriangleSynthesizer {
+    - HARMONICS_COUNT: int = 6
+    - INSTANCE: TriangleSynthesizer
+    --
+    - TriangleSynthesizer()
+    + getInstance(): TriangleSynthesizer
+    + synthesize(note: Notes.Note, tempo: int, volume: double): double[]
+}
+<<Singleton>> TriangleSynthesizer
 }
 
 ' ---------------- '
@@ -371,6 +370,7 @@ package Music {
     }
 
     Score o-- "*" Staff
+}
 }
 
 ' ------------ '
