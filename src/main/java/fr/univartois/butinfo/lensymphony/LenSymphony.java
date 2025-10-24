@@ -1,31 +1,10 @@
-/**
- * LenSymphony - A simple music synthesizer library developed in Lens, France.
- * Copyright (c) 2025 Romain Wallon - Université d'Artois.
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to
- * deal in the Software without restriction, including without limitation the
- * rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
- * sell copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
- * DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
- * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
- * USE OR OTHER DEALINGS IN THE SOFTWARE.
- */
-
 package fr.univartois.butinfo.lensymphony;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
@@ -36,91 +15,51 @@ import fr.univartois.butinfo.lensymphony.notes.*;
 import fr.univartois.butinfo.lensymphony.synthesizer.*;
 
 /**
- * The LenSymphony class provides a simple application to synthesize and play music from a
- * MusicXML file.
- * This file must be provided as a command line argument to the application.
- *
- * @author Romain Wallon
- *
- * @version 0.1.0
+ * The {@code LenSymphony} class is the main entry point of the LenSymphony application.
  */
 public final class LenSymphony {
 
-    /**
-     * The note factory used to create notes.
-     *
-     */
     private static AbstractNoteFactory noteFactory = NotesCreator.getInstance();
 
-    /**
-     * Disables instantiation.
-     */
     private LenSymphony() {
-        throw new AssertionError("No LenSymphony instances for you!");
+        throw new AssertionError("No LenSymphony instances allowed!");
     }
 
     /**
-     * The main method of the application.
-     *
-     * @param args The command line arguments, which must contain exactly the path to the
-     *        MusicXML file to play.
-     *
-     * @throws Exception If any error occurs.
+     * Main entry point. Delegates execution to the command-line handler.
      */
     public static void main(String[] args) throws Exception {
-        if (args.length != 1) {
-            // The command line is invalid.
-            throw new IllegalArgumentException("MusicXML file is required as single argument");
+        LenSymphonyCommand.main(args);
+    }
+
+    /**
+     * Runs the synthesizer using CLI parameters.
+     */
+    public static void runFromCommand(String inputFile, String outputFile, boolean play, String[] voices) throws Exception {
+        if (inputFile == null) {
+            throw new IllegalArgumentException("MusicXML input file required.");
         }
 
-        // Creating the SAX parser.
         SAXParserFactory factory = SAXParserFactory.newInstance();
         SAXParser saxParser = factory.newSAXParser();
-
-        // Parsing the MusicXML file.
         MusicXMLSaxParser handler = new MusicXMLSaxParser(noteFactory);
-        saxParser.parse(new File(args[0]), handler);
+        saxParser.parse(new File(inputFile), handler);
 
-        // Creating a musical score from the parsed data.
-
-        // Init Staff List
         List<Staff> staves = new ArrayList<>();
-
-        //Example list
-        Instrument[] instruments = {
-                Instrument.SNARE_DRUM,
-                Instrument.PIANO
-        };
-
-        //mystere-4 list
-        Instrument[] mystere4 = {
-                Instrument.XYLOPHONE,
-                Instrument.XYLOPHONE,
-                Instrument.TRIANGLE,
-                Instrument.SNARE_DRUM,
-                Instrument.KICK_DRUM,
-                Instrument.CYMBAL
-        };
+        Map<Integer, Instrument> voiceMap = parseVoices(voices);
 
         int i = 0;
         for (List<Note> partNotes : handler.getParts().values()) {
-
-            Staff staff = new Staff(mystere4[i % mystere4.length]);
-
-            //To test each instrument independently, modify the (instrument)
-            //Staff staff = new Staff(Instrument.(instrument))
-
+            Instrument instrument = voiceMap.getOrDefault(i, Instrument.PIANO);
+            Staff staff = new Staff(instrument);
             for (Note note : partNotes) {
                 staff.addNote(note);
             }
-
             staves.add(staff);
             i++;
         }
-        // Creating Score object
-        Score score = new Score(handler.getTempo(), staves);
 
-        // Create composite for the voices
+        Score score = new Score(handler.getTempo(), staves);
         CompositeMusicSynthesizer composite = new CompositeMusicSynthesizer();
 
         for (Staff staff : staves) {
@@ -132,9 +71,33 @@ public final class LenSymphony {
             composite.addVoice(synth);
         }
 
-        // Synthesizing and playing the music
         composite.synthesize();
-        composite.play();
 
+        if (outputFile != null) {
+            composite.save(outputFile);
+        }
+
+        if (play) {
+            composite.play();
+        }
+    }
+
+    private static Map<Integer, Instrument> parseVoices(String[] voices) {
+        Map<Integer, Instrument> map = new HashMap<>();
+        if (voices != null) {
+            for (String v : voices) {
+                String[] parts = v.split(":");
+                if (parts.length == 2) {
+                    try {
+                        int id = Integer.parseInt(parts[0]);
+                        Instrument inst = Instrument.valueOf(parts[1].toUpperCase());
+                        map.put(id, inst);
+                    } catch (Exception e) {
+                        System.err.println("Invalid voice option: " + v);
+                    }
+                }
+            }
+        }
+        return map;
     }
 }
