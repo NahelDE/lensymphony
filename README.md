@@ -344,6 +344,18 @@ package Synthesizer {
 }
 
 }
+package Synthesizer {
+
+    class LenSymphonyCommand implements Runnable {
+        - inputFile : String
+        - outputFile : String
+        - play : boolean
+        - voices : String[]
+
+        + run() : void
+        + main(args : String[]) : void
+    }
+}
 
 ' ---------------- '
 ' Score Structure '
@@ -379,19 +391,25 @@ package Music {
 ' Main classes '
 ' ------------ '
 package Main {
+    package Main {
+
     class LenSymphony {
-        - {static} noteFactory: Notes.AbstractNoteFactory
+        - {static} noteFactory : Notes.AbstractNoteFactory
         --
-        + {static} main(args: String[]): void
+        + {static} main(args : String[]) : void
+        + {static} runFromCommand(inputFile : String, outputFile : String, play : boolean, voices : String[]) : void
+        - {static} parseVoices(voices : String[]) : Map<Integer, Synthesizer.Instrument>
     }
 
     LenSymphony --> Notes.AbstractNoteFactory : << uses >>
     LenSymphony --> MusicXML.MusicXMLSaxParser : << uses >>
-    LenSymphony --> Synthesizer.NoteSynthesizer : << uses >>
-    LenSymphony --> Synthesizer.Instrument : << uses >>
     LenSymphony --> Music.Score : << creates >>
     LenSymphony --> Music.Staff : << creates >>
+    LenSymphony --> Notes.Note : << uses >>
+    LenSymphony --> Synthesizer.Instrument : << uses >>
     LenSymphony --> Synthesizer.SimpleMusicSynthesizer : << creates >>
+    LenSymphony --> Synthesizer.CompositeMusicSynthesizer : << creates >>
+    LenSymphony --> Synthesizer.LenSymphonyCommand : << uses >>
 }
 
 @enduml
