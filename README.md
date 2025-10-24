@@ -417,32 +417,32 @@ package Main {
 
 ## Feature list
 
-| Features                                               | Design Pattern(s) (?) | Author(s)   |
-|--------------------------------------------------------|-----------------------|-------------|
-| Representation of a note's pitch (name + octave)       |                       |             |
-| Representation of a note/silence value                 |                       |             |
-| Representation of a musical note                       |                       | Nahel       |
-| Representation of a silence                            |                       | Léo         |
-| Representation of a point on a note                    |                       | Léo         |
-| Representation of a tie between notes                  |                       | Nahel       |
-| Representation of a staff                              |                       | Abderahmane |
-| Traversal of notes/silences in a staff                 |                       |             |
-| Representation of a musical piece                      |                       |             |
-| Creation of musical elements (notes, silences)         |                       | Maxence     |
-| Generation of the "pure" sound for a note              |                       | Abderahmane |
-| Addition of harmonics to the sound of a note           |                       | Léo         |
-| Application of an ADSR envelope to the sound of a note |                       | Maxence     |
-| Application of a vibrato to the sound of a note        |                       | Abderahmane |
-| Addition of random noise to the sound of a note        |                       | Nahel       |
-| Synthesis of the bass drum sound                       |                       | Nahel       |
-| Synthesis of the snare drum sound                      |                       | Maxence     |
-| Synthesis of the cymbal sound                          |                       | Abderahmane |
-| Synthesis of the triangle sound                        |                       | Léo         |
-| Synthesis of the timpani sound                         |                       | Abderahmane |
-| Synthesis of the xylophone sound                       |                       | Nahel       |
-| Definition of virtual instruments                      |                       | Maxence     |
-| Synthesis of the ensemble piece sound                  |                       |             |
-| Command line management                                |                       |             |
+| Features                                               | Design Pattern(s) (?) | Author(s)     |
+|--------------------------------------------------------|-----------------------|---------------|
+| Representation of a note's pitch (name + octave)       |                       | Romain Wallon |
+| Representation of a note/silence value                 |                       | Romain Wallon |
+| Representation of a musical note                       |                       | Nahel         |
+| Representation of a silence                            |                       | Léo           |
+| Representation of a point on a note                    |                       | Léo           |
+| Representation of a tie between notes                  |                       | Nahel         |
+| Representation of a staff                              |                       | Abderahmane   |
+| Traversal of notes/silences in a staff                 |                       | Abderahmane   |
+| Representation of a musical piece                      |                       | All           |
+| Creation of musical elements (notes, silences)         |                       | Maxence       |
+| Generation of the "pure" sound for a note              |                       | Abderahmane   |
+| Addition of harmonics to the sound of a note           |                       | Léo           |
+| Application of an ADSR envelope to the sound of a note |                       | Maxence       |
+| Application of a vibrato to the sound of a note        |                       | Abderahmane   |
+| Addition of random noise to the sound of a note        |                       | Nahel         |
+| Synthesis of the bass drum sound                       |                       | Nahel         |
+| Synthesis of the snare drum sound                      |                       | Maxence       |
+| Synthesis of the cymbal sound                          |                       | Abderahmane   |
+| Synthesis of the triangle sound                        |                       | Léo           |
+| Synthesis of the timpani sound                         |                       | Abderahmane   |
+| Synthesis of the xylophone sound                       |                       | Nahel         |
+| Definition of virtual instruments                      |                       | Maxence       |
+| Synthesis of the ensemble piece sound                  |                       | All           |
+| Command line management                                |                       | Léo           |
 
 ## Team
 
