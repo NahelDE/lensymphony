@@ -1,5 +1,6 @@
-package fr.univartois.butinfo.lensymphony;
+package fr.univartois.butinfo.lensymphony.synthesizer;
 
+import fr.univartois.butinfo.lensymphony.LenSymphony;
 import picocli.CommandLine;
 
 /**
@@ -9,7 +10,7 @@ import picocli.CommandLine;
         name = "lensymphony",
         description = "Synthesizes and plays MusicXML scores."
 )
-public class LenSymphonyUsing implements Runnable {
+public class LenSymphonyCommand implements Runnable {
 
     @CommandLine.Option(
             names = {"-i", "--input"},
@@ -32,7 +33,7 @@ public class LenSymphonyUsing implements Runnable {
 
     @CommandLine.Option(
             names = {"-v", "--voice"},
-            description = "Assign a voice to an instrument (e.g. 0:PIANO).",
+            description = "Assign a voice to an instrument (e.g. 0:PIANO,1:XYLOPHONE).",
             split = ","
     )
     private String[] voices;
@@ -48,7 +49,7 @@ public class LenSymphonyUsing implements Runnable {
     }
 
     public static void main(String[] args) {
-        int exitCode = new CommandLine(new LenSymphonyUsing()).execute(args);
+        int exitCode = new CommandLine(new LenSymphonyCommand()).execute(args);
         System.exit(exitCode);
     }
 }
