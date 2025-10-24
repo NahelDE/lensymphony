@@ -41,104 +41,67 @@ import fr.univartois.butinfo.lensymphony.synthesizer.*;
  * This file must be provided as a command line argument to the application.
  *
  * @author Romain Wallon
- *
  * @version 0.1.0
  */
 public final class LenSymphony {
 
     /**
-     * The note factory used to create notes.
-     *
+     * Factory used to create notes.
      */
     private static AbstractNoteFactory noteFactory = NotesCreator.getInstance();
 
     /**
-     * Disables instantiation.
+     * Prevents instantiation.
      */
     private LenSymphony() {
-        throw new AssertionError("No LenSymphony instances for you!");
+        throw new AssertionError("No LenSymphony instances allowed!");
     }
 
     /**
-     * The main method of the application.
+     * Main entry point. Delegates execution to the command-line handler.
      *
-     * @param args The command line arguments, which must contain exactly the path to the
-     *        MusicXML file to play.
-     *
-     * @throws Exception If any error occurs.
+     * @param args Command-line arguments.
+     * @throws Exception If an error occurs during execution.
      */
     public static void main(String[] args) throws Exception {
-        if (args.length != 1) {
-            // The command line is invalid.
-            throw new IllegalArgumentException("MusicXML file is required as single argument");
+        LenSymphonyCommand.main(args);
+    }
+
+    /**
+     * Runs the synthesizer using CLI parameters.
+     *
+     * @param inputFile  The MusicXML file to process.
+     * @param outputFile The optional output WAV file.
+     * @param play       Whether to play the synthesized music in real time.
+     * @param voices     The voice-to-instrument mapping options.
+     * @throws Exception If an error occurs during synthesis or playback.
+     */
+    public static void runFromCommand(String inputFile, String outputFile, boolean play, String[] voices) throws Exception {
+        if (inputFile == null) {
+            throw new IllegalArgumentException("MusicXML input file required.");
         }
 
-        // Creating the SAX parser.
+        // Parse MusicXML
         SAXParserFactory factory = SAXParserFactory.newInstance();
         SAXParser saxParser = factory.newSAXParser();
-
-        // Parsing the MusicXML file.
         MusicXMLSaxParser handler = new MusicXMLSaxParser(noteFactory);
-        saxParser.parse(new File(args[0]), handler);
+        saxParser.parse(new File(inputFile), handler);
 
-        // Creating a musical score from the parsed data.
-
-        // Init Staff List
         List<Staff> staves = new ArrayList<>();
-
-        //Init instruments (Take My Breath)
-        Instrument[] instruments = {
-                Instrument.OCARINA,
-                Instrument.CLARINET,
-                Instrument.SAXOPHONE,
-                Instrument.SAXOPHONE,
-                Instrument.KICK_DRUM,
-                Instrument.TRUMPET,
-                Instrument.GUITAR
-        };
-
-        //Init Instruments (mystere 5)
-        Instrument[] mystere5 = {
-                Instrument.OCARINA,
-                Instrument.CLARINET,
-                Instrument.SAXOPHONE,
-                Instrument.SAXOPHONE,
-                Instrument.TRUMPET,
-                Instrument.SNARE_DRUM,
-                Instrument.GUITAR
-        };
-
-        //Init instruments (mystere 6)
-        Instrument[] mystere6 = {
-                Instrument.BIT_SOUND,
-                Instrument.TRUMPET,
-                Instrument.CLARINET,
-                Instrument.SAXOPHONE,
-                Instrument.SAXOPHONE,
-                Instrument.GUITAR
-        };
+        Map<Integer, Instrument> voiceMap = parseVoices(voices);
 
         int i = 0;
         for (List<Note> partNotes : handler.getParts().values()) {
-
-            Staff staff = new Staff(instruments[i % instruments.length]);
-            //Staff staff = new Staff(mystere5[i % mystere5.length]);
-            //Staff staff = new Staff(mystere6[i % mystere6.length]);
-
-            //To test each instrument independently, modify the (instrument)
-            //Staff staff = new Staff(Instrument.(instrument))
-
+            Instrument instrument = voiceMap.getOrDefault(i, Instrument.PIANO);
+            Staff staff = new Staff(instrument);
             for (Note note : partNotes) {
                 staff.addNote(note);
             }
-
             staves.add(staff);
             i++;
         }
-        // Creating Score object
-        Score score = new Score(handler.getTempo(), staves);
 
-        // Create composite for the voices
+        Score score = new Score(handler.getTempo(), staves);
         CompositeMusicSynthesizer composite = new CompositeMusicSynthesizer();
 
         for (Staff staff : staves) {
@@ -150,9 +113,39 @@ public final class LenSymphony {
             composite.addVoice(synth);
         }
 
-        // Synthesizing and playing the music
         composite.synthesize();
-        composite.play();
 
+        if (outputFile != null) {
+            composite.save(outputFile);
+        }
+
+        if (play) {
+            composite.play();
+        }
+    }
+
+    /**
+     * Parses the --voice arguments into a map of (voiceId → Instrument).
+     *
+     * @param voices The voice argument list.
+     * @return A map linking each voice index to an instrument.
+     */
+    private static Map<Integer, Instrument> parseVoices(String[] voices) {
+        Map<Integer, Instrument> map = new HashMap<>();
+        if (voices != null) {
+            for (String v : voices) {
+                String[] parts = v.split(":");
+                if (parts.length == 2) {
+                    try {
+                        int id = Integer.parseInt(parts[0]);
+                        Instrument inst = Instrument.valueOf(parts[1].toUpperCase());
+                        map.put(id, inst);
+                    } catch (Exception e) {
+                        System.err.println("Invalid voice option: " + v);
+                    }
+                }
+            }
+        }
+        return map;
     }
 }
