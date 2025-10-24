@@ -252,6 +252,9 @@ package Synthesizer {
         + SNARE_DRUM
         + OCARINA
         + BIT_SOUND
+        + CLARINET
+        + SAXOPHONE
+        + TRUMPET
         + KICK_DRUM
         + CYMBAL
         + TIMPANI
