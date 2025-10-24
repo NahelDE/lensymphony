@@ -5,6 +5,8 @@ import picocli.CommandLine;
 
 /**
  * The {@code LenSymphonyCommand} class defines the CLI interface for LenSymphony.
+ * @author Léo Leconte
+ * @version 0.1.0
  */
 @CommandLine.Command(
         name = "lensymphony",
