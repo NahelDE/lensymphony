@@ -15,8 +15,9 @@ import fr.univartois.butinfo.lensymphony.notes.*;
 import fr.univartois.butinfo.lensymphony.synthesizer.*;
 
 /**
- * The {@code LenSymphony} class is the main entry point of the LenSymphony application.
- * It parses MusicXML files, synthesizes them into audio, and optionally plays or saves them.
+ * The LenSymphony class provides a simple application to synthesize and play music from a
+ * MusicXML file.
+ * This file must be provided as a command line argument to the application.
  *
  * @author Romain Wallon
  * @version 0.1.0

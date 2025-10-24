@@ -97,7 +97,6 @@ public enum Instrument {
                     0.005, 0.3, 0.7, 0.1
             )
     ),
-
     SNARE_DRUM("Snare Drum",
             SnareDrumSynthesizer.getInstance()
     ),
@@ -149,6 +148,64 @@ public enum Instrument {
             )
     ),
 
+    CLARINET("Clarinet",
+            new VibratoDecorator(
+                    new ADSRSynthesizer(
+                            new ComplexHarmonicSynthesizer(
+                                    PureNoteSynthesizer.getInstance(),
+                                    10,
+                                    i -> 2*i-1,
+                                    (i, t) -> 1.0 / (Math.pow(2*i - 1, 1.5) * Math.exp(0.8 * t))
+                            ),
+                            0.04,
+                            0.05,
+                            0.95,
+                            0.3
+                    ),
+                    0.07,
+                    4.5
+            )
+    ),
+
+    SAXOPHONE("Saxophone",
+            new VibratoDecorator(
+                    new ADSRSynthesizer(
+                            new ComplexHarmonicSynthesizer(
+                                    PureNoteSynthesizer.getInstance(),
+                                    15,
+                                    i -> i,
+                                    (i, t) -> 1.0 / (Math.pow(i, 0.8) * Math.exp(0.7 * t))
+                            ),
+                            0.02,
+                            0.07,
+                            0.88,
+                            0.4
+                    ),
+                    0.012,
+                    6.0
+            )
+    ),
+
+    TRUMPET("Trumpet",
+            new VibratoDecorator(
+                    new ADSRSynthesizer(
+                            new ComplexHarmonicSynthesizer(
+                                    PureNoteSynthesizer.getInstance(),
+                                    18, // Nombre très élevé d'harmoniques pour une brillance maximale
+                                    i -> i, // Toutes les harmoniques
+                                    (i, t) -> 1.0 / (Math.pow(i, 0.6) * Math.exp(1.2 * t))
+                                    // Exposant faible sur 'i' (0.6) pour retenir les harmoniques supérieures,
+                                    // combiné à une décroissance exponentielle rapide (1.2 * t) pour l'effet "cuivré"
+                            ),
+                            0.01, // Attaque très rapide (percussive)
+                            0.1,  // Decay rapide
+                            0.85, // Sustain élevé (tenue du souffle)
+                            0.3
+                    ),
+                    0.015, // Vibrato plus rapide et plus profond que le Saxophone
+                    7.0
+            )
+    ),
 
     KICK_DRUM("Kick Drum", KickDrumSynthesizer.getInstance()),
 

@@ -36,6 +36,9 @@ public class InstrumentTests {
         assertEquals("Cymbal", Instrument.CYMBAL.getName(), "The name for CYMBAL should be 'Cymbal'.");
         assertEquals("Xylophone", Instrument.XYLOPHONE.getName(), "The name for XYLOPHONE should be 'Xylophone'.");
         assertEquals("Timpani", Instrument.TIMPANI.getName(), "The name for TIMPANI should be 'Timpani'.");
+        assertEquals("Clarinet", Instrument.CLARINET.getName(), "The name for CLARINET should be 'Clarinet'.");
+        assertEquals("Saxophone", Instrument.SAXOPHONE.getName(), "The name for SAXOPHONE should be 'Saxophone'.");
+        assertEquals("Trumpet", Instrument.TRUMPET.getName(), "The name for TRUMPET should be 'Trumpet'.");
     }
     /**
      * Tests that the synthesizer field for EVERY instrument constant is not null,
